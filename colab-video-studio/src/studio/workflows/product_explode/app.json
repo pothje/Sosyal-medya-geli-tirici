@@ -1,0 +1,39 @@
+{
+  "id": "product_explode",
+  "order": 7,
+  "name": "Ürün Parçalanma (Exploded View VFX)",
+  "category": "vfx",
+  "badge": "Sinema VFX",
+  "kind": "video",
+  "gpu": "A100",
+  "est_cu": 0.45,
+  "motion_id": "dolly_out",
+  "description": "Ürünün bileşenlerinin veya puzzle parçalarının ağır çekimde havada süzülüp kusursuzca birleştiği reklam VFX çekimi.",
+  "director": {
+    "camera_body": "modern_cinema",
+    "lens": "50mm_natural",
+    "aperture": "f2_8",
+    "lighting": "chiaroscuro",
+    "pacing": "dynamic",
+    "motion": "dolly_out"
+  },
+  "inputs": [
+    {"key": "first", "label": "Başlangıç Ürün Karesi", "type": "image", "required": true},
+    {"key": "product", "label": "Ürün & Parça Tarifi", "type": "text", "default": "the precision-cut product pieces floating slightly above a clean dark slate surface"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "shots",
+    "items": [
+      {
+        "id_prefix": "explode_vfx",
+        "name": "Exploded View VFX",
+        "mode": "i2v",
+        "first": "{{first}}",
+        "duration_s": "{{duration_s}}",
+        "prompt": "Ultra-clean commercial exploded-view showcase of {{product}}. Individual components gently separate in silky slow motion along clean geometric axes to reveal precision craftsmanship and edge thickness, then settle smoothly into crisp equilibrium under sculpted studio rim light.",
+        "sound": "overall_soundscape: Subtle crisp mechanical air shimmer and clean soft studio resonance.\nnon_diegetic_music: Sleek minimal electronic ambient pulse, understated."
+      }
+    ]
+  }
+}

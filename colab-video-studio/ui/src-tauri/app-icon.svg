@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C1C20"/>
+      <stop offset="1" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4AA8FF"/>
+      <stop offset="1" stop-color="#0A6FDB"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bg)"/>
+  <rect x="66" y="66" width="892" height="892" rx="206" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="4"/>
+  <!-- film seridi delikleri -->
+  <g fill="#ffffff" fill-opacity="0.16">
+    <rect x="150" y="236" width="64" height="88" rx="16"/>
+    <rect x="150" y="390" width="64" height="88" rx="16"/>
+    <rect x="150" y="546" width="64" height="88" rx="16"/>
+    <rect x="150" y="700" width="64" height="88" rx="16"/>
+    <rect x="810" y="236" width="64" height="88" rx="16"/>
+    <rect x="810" y="390" width="64" height="88" rx="16"/>
+    <rect x="810" y="546" width="64" height="88" rx="16"/>
+    <rect x="810" y="700" width="64" height="88" rx="16"/>
+  </g>
+  <path d="M404 318 a40 40 0 0 1 61 -34 l258 194 a40 40 0 0 1 0 68 l-258 194 a40 40 0 0 1 -61 -34 z" fill="url(#play)"/>
+</svg>

@@ -1,0 +1,426 @@
+/* Hallmark · shape: app screen · genre: atmospheric · built: the project · redesign: full · v2.0.0 */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Colab Video Studio — Cinema Obsidian & Silver */
+:root {
+  color-scheme: dark;
+  --radius: 0.625rem;
+
+  /* Core neutral obsidian graphite surfaces — zero color cast over generated photos/videos */
+  --background: oklch(0.125 0.004 260);
+  --foreground: oklch(0.968 0.002 260);
+
+  --card: oklch(0.165 0.004 260);
+  --card-foreground: oklch(0.968 0.002 260);
+
+  --popover: oklch(0.195 0.005 260);
+  --popover-foreground: oklch(0.968 0.002 260);
+
+  /* Crisp luminous white/silver primary action */
+  --primary: oklch(0.965 0.002 260);
+  --primary-foreground: oklch(0.125 0.004 260);
+
+  --secondary: oklch(0.22 0.005 260);
+  --secondary-foreground: oklch(0.94 0.002 260);
+
+  --muted: oklch(0.2 0.005 260);
+  --muted-foreground: oklch(0.69 0.009 260);
+
+  --accent: oklch(0.245 0.006 260);
+  --accent-foreground: oklch(0.985 0.002 260);
+
+  --destructive: oklch(0.64 0.2 24);
+  --destructive-foreground: oklch(0.985 0.003 24);
+
+  /* Crisp cinema hairline dividers & ≥3:1 interactive input boundaries */
+  --border: oklch(0.265 0.006 260);
+  --input: oklch(0.34 0.008 260);
+  --ring: oklch(0.86 0.005 260);
+
+  /* Semantic state tokens (strictly for status indicators paired with icons/text) */
+  --status-ready: oklch(0.76 0.16 150);
+  --status-working: oklch(0.82 0.15 84);
+  --status-error: oklch(0.7 0.19 24);
+
+  --sidebar: oklch(0.145 0.004 260);
+  --sidebar-foreground: oklch(0.95 0.002 260);
+  --sidebar-primary: oklch(0.965 0.002 260);
+  --sidebar-primary-foreground: oklch(0.125 0.004 260);
+  --sidebar-accent: oklch(0.225 0.005 260);
+  --sidebar-accent-foreground: oklch(0.975 0.002 260);
+  --sidebar-border: oklch(0.245 0.006 260);
+  --sidebar-ring: oklch(0.86 0.005 260);
+
+  /* Chrome & stage surface tokens */
+  --selection-bg: oklch(0.92 0.004 260 / 24%);
+  --scrollbar-thumb: oklch(0.45 0.008 260);
+  --scrollbar-track: oklch(0.155 0.004 260);
+  --stage-radial: oklch(0.24 0.005 260 / 32%);
+  --stage-dot: oklch(0.34 0.005 260 / 28%);
+  --drop-ring-outer: oklch(0.96 0.002 260 / 28%);
+  --drop-ring-inner: oklch(0.96 0.002 260 / 8%);
+
+  /* 8 high-contrast reference handle color pairs (card frame + prompt token highlight) */
+  --ref-0-fg: oklch(0.82 0.16 155);
+  --ref-0-bg: oklch(0.76 0.16 155 / 16%);
+  --ref-0-border: oklch(0.76 0.16 155 / 62%);
+
+  --ref-1-fg: oklch(0.82 0.14 235);
+  --ref-1-bg: oklch(0.74 0.14 235 / 16%);
+  --ref-1-border: oklch(0.74 0.14 235 / 62%);
+
+  --ref-2-fg: oklch(0.85 0.15 78);
+  --ref-2-bg: oklch(0.8 0.15 78 / 16%);
+  --ref-2-border: oklch(0.8 0.15 78 / 62%);
+
+  --ref-3-fg: oklch(0.81 0.17 12);
+  --ref-3-bg: oklch(0.73 0.17 12 / 16%);
+  --ref-3-border: oklch(0.73 0.17 12 / 62%);
+
+  --ref-4-fg: oklch(0.82 0.15 295);
+  --ref-4-bg: oklch(0.74 0.15 295 / 16%);
+  --ref-4-border: oklch(0.74 0.15 295 / 62%);
+
+  --ref-5-fg: oklch(0.83 0.13 195);
+  --ref-5-bg: oklch(0.75 0.13 195 / 16%);
+  --ref-5-border: oklch(0.75 0.13 195 / 62%);
+
+  --ref-6-fg: oklch(0.83 0.16 42);
+  --ref-6-bg: oklch(0.75 0.16 42 / 16%);
+  --ref-6-border: oklch(0.75 0.16 42 / 62%);
+
+  --ref-7-fg: oklch(0.86 0.16 122);
+  --ref-7-bg: oklch(0.78 0.16 122 / 16%);
+  --ref-7-border: oklch(0.78 0.16 122 / 62%);
+}
+
+@media (forced-colors: active) {
+  :root,
+  .dark {
+    --background: Canvas;
+    --foreground: CanvasText;
+    --card: Canvas;
+    --card-foreground: CanvasText;
+    --popover: Canvas;
+    --popover-foreground: CanvasText;
+    --primary: Highlight;
+    --primary-foreground: HighlightText;
+    --border: ButtonBorder;
+    --input: ButtonBorder;
+    --ring: Highlight;
+  }
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-heading: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-status-ready: var(--status-ready);
+  --color-status-working: var(--status-working);
+  --color-status-error: var(--status-error);
+
+  --radius-sm: calc(var(--radius) * 0.65);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.35);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    accent-color: var(--primary);
+    overflow-x: clip;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    overflow-x: clip;
+    background-color: var(--background);
+    color: var(--foreground);
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--foreground);
+  }
+
+  :where(button, input, select, textarea, dialog, hr, section, article, aside, header, footer, main, nav) {
+    border-color: var(--border);
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  :where(textarea) {
+    resize: vertical;
+  }
+
+  :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio cinema stage subtle dark grid & drag-over luminous ring */
+.studio-stage-grid {
+  background-image:
+    radial-gradient(circle at 50% 0%, var(--stage-radial) 0%, transparent 62%),
+    radial-gradient(var(--stage-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+.studio-drop-active {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px var(--drop-ring-outer), inset 0 0 24px var(--drop-ring-inner);
+}
+
+/* =========================================================================
+   Studio Motion, Tab Transitions, Half-Sheets & Camera Trajectory Keyframes
+   ========================================================================= */
+
+@keyframes studio-view-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-halfsheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes studio-left-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes studio-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.studio-view-enter {
+  animation: studio-view-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-halfsheet-enter {
+  animation: studio-halfsheet-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.studio-left-drawer-enter {
+  animation: studio-left-drawer-in 230ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.studio-pop-enter {
+  animation: studio-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Smooth height + opacity CSS-Grid accordion */
+.studio-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.studio-accordion[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.studio-accordion > .studio-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Tactile card press & subtle sheen */
+.studio-card-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    background-color 160ms ease;
+}
+
+.studio-card-interactive:hover {
+  transform: translateY(-1px);
+}
+
+.studio-card-interactive:active {
+  transform: scale(0.98);
+}
+
+/* 20 Cinema Camera Motion Preview Animations (activated on card hover or active state) */
+@keyframes cam-dolly-in {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.26); }
+}
+@keyframes cam-dolly-out {
+  0% { transform: scale(1.26); }
+  100% { transform: scale(1); }
+}
+@keyframes cam-crash-zoom {
+  0%, 15% { transform: scale(1); }
+  65%, 100% { transform: scale(1.42); }
+}
+@keyframes cam-orbit {
+  0% { transform: scale(1.18) translate3d(-7%, 1%, 0) rotate(-1.2deg); }
+  50% { transform: scale(1.22) translate3d(0%, -2%, 0) rotate(0deg); }
+  100% { transform: scale(1.18) translate3d(7%, 1%, 0) rotate(1.2deg); }
+}
+@keyframes cam-crane-up {
+  0% { transform: scale(1.2) translate3d(0, 7%, 0); }
+  100% { transform: scale(1.12) translate3d(0, -7%, 0); }
+}
+@keyframes cam-crane-down {
+  0% { transform: scale(1.12) translate3d(0, -7%, 0); }
+  100% { transform: scale(1.22) translate3d(0, 7%, 0); }
+}
+@keyframes cam-slider-lr {
+  0% { transform: scale(1.18) translate3d(-8%, 0, 0); }
+  100% { transform: scale(1.18) translate3d(8%, 0, 0); }
+}
+@keyframes cam-whip-pan {
+  0%, 20% { transform: scale(1.2) translate3d(-10%, 0, 0); filter: blur(0px); }
+  50% { transform: scale(1.22) translate3d(0%, 0, 0); filter: blur(2px); }
+  80%, 100% { transform: scale(1.2) translate3d(10%, 0, 0); filter: blur(0px); }
+}
+@keyframes cam-spiral {
+  0% { transform: scale(1.06) rotate(-5deg); }
+  100% { transform: scale(1.28) rotate(5deg); }
+}
+@keyframes cam-breathe {
+  0%, 100% { transform: scale(1.1) translate3d(-1.5%, -1%, 0) rotate(-0.6deg); }
+  50% { transform: scale(1.14) translate3d(1.5%, 1.5%, 0) rotate(0.7deg); }
+}
+@keyframes cam-rack-focus {
+  0%, 20% { transform: scale(1.1); filter: blur(2.5px); }
+  65%, 100% { transform: scale(1.14); filter: blur(0px); }
+}
+
+.group:hover .cam-anim-dolly_in, [data-active="true"] .cam-anim-dolly_in,
+.group:hover .cam-anim-fpv_swoop, [data-active="true"] .cam-anim-fpv_swoop {
+  animation: cam-dolly-in 2.2s cubic-bezier(0.25, 0.9, 0.35, 1) infinite alternate;
+}
+.group:hover .cam-anim-dolly_out, [data-active="true"] .cam-anim-dolly_out,
+.group:hover .cam-anim-hero_reveal, [data-active="true"] .cam-anim-hero_reveal {
+  animation: cam-dolly-out 2.2s cubic-bezier(0.25, 0.9, 0.35, 1) infinite alternate;
+}
+.group:hover .cam-anim-crash_zoom, [data-active="true"] .cam-anim-crash_zoom {
+  animation: cam-crash-zoom 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+.group:hover .cam-anim-table_orbit, [data-active="true"] .cam-anim-table_orbit,
+.group:hover .cam-anim-orbit_360, [data-active="true"] .cam-anim-orbit_360,
+.group:hover .cam-anim-bullet_freeze, [data-active="true"] .cam-anim-bullet_freeze,
+.group:hover .cam-anim-arc_low_angle, [data-active="true"] .cam-anim-arc_low_angle {
+  animation: cam-orbit 2.8s ease-in-out infinite alternate;
+}
+.group:hover .cam-anim-crane_up, [data-active="true"] .cam-anim-crane_up,
+.group:hover .cam-anim-pedestal_rise, [data-active="true"] .cam-anim-pedestal_rise,
+.group:hover .cam-anim-tilt_reveal, [data-active="true"] .cam-anim-tilt_reveal {
+  animation: cam-crane-up 2.4s ease-in-out infinite alternate;
+}
+.group:hover .cam-anim-crane_down, [data-active="true"] .cam-anim-crane_down {
+  animation: cam-crane-down 2.4s ease-in-out infinite alternate;
+}
+.group:hover .cam-anim-slider_lateral, [data-active="true"] .cam-anim-slider_lateral,
+.group:hover .cam-anim-macro_sweep, [data-active="true"] .cam-anim-macro_sweep,
+.group:hover .cam-anim-locked_timelapse, [data-active="true"] .cam-anim-locked_timelapse {
+  animation: cam-slider-lr 2.5s ease-in-out infinite alternate;
+}
+.group:hover .cam-anim-whip_pan, [data-active="true"] .cam-anim-whip_pan {
+  animation: cam-whip-pan 1.5s ease-in-out infinite alternate;
+}
+.group:hover .cam-anim-topdown_spiral, [data-active="true"] .cam-anim-topdown_spiral {
+  animation: cam-spiral 2.8s ease-in-out infinite alternate;
+}
+.group:hover .cam-anim-handheld_breathe, [data-active="true"] .cam-anim-handheld_breathe {
+  animation: cam-breathe 2.6s ease-in-out infinite;
+}
+.group:hover .cam-anim-rack_focus, [data-active="true"] .cam-anim-rack_focus {
+  animation: cam-rack-focus 2.2s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-view-enter,
+  .studio-halfsheet-enter,
+  .studio-pop-enter,
+  [class*="cam-anim-"] {
+    animation: none !important;
+  }
+  .studio-accordion,
+  .studio-card-interactive {
+    transition: none !important;
+  }
+}

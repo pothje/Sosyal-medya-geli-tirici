@@ -1,0 +1,129 @@
+{
+  "name": "wan_vace",
+  "display_name": "Wan VACE (14B)",
+  "license": {
+    "name": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+    "warning": "",
+    "note": "Apache-2.0 açık kaynak lisansı: ABD, AB, BK ve tüm dünyada ticari Etsy videoları için serbest."
+  },
+  "capabilities": ["ref", "control"],
+  "audio": false,
+  "constraints": {
+    "fps": 16,
+    "dim_multiple": 16,
+    "frame_base": 1,
+    "frame_step": 4,
+    "min_frames": 17,
+    "max_frames": 121,
+    "default_frames": 81
+  },
+  "defaults": {
+    "seed": 42,
+    "steps": 25,
+    "cfg": 5.0,
+    "shift": 8.0,
+    "sampler": "uni_pc",
+    "scheduler": "simple",
+    "preset": "full",
+    "strength": 1.0,
+    "negative": "overexposed, oversaturated, blurry, low quality, worst quality, JPEG artifacts, distorted geometry, warped edges, deformed hands, extra fingers, watermark, text overlay, subtitles, flickering, messy background"
+  },
+  "presets": {
+    "ref": {
+      "full": {"steps": 25, "cfg": 5.0, "shift": 8.0},
+      "fast": {"steps": 14, "cfg": 4.5, "shift": 8.0}
+    },
+    "control": {
+      "full": {"steps": 25, "cfg": 5.0, "shift": 8.0},
+      "fast": {"steps": 14, "cfg": 4.5, "shift": 8.0}
+    }
+  },
+  "components": [
+    {
+      "id": "vace_14b",
+      "ready": true,
+      "default": true,
+      "core": true,
+      "gb": 34.7,
+      "modes": ["ref", "control"],
+      "label": "Wan VACE 14B (Referans + Kontrol + Maske)",
+      "what": "Referans görselden video, Blender derinlik/graybox kontrolü ve isteğe bağlı inpainting maskesiyle ticari güvenli (Apache-2.0) video üretir.",
+      "when": "ABD/AB/BK Etsy ilanlarında referans veya kontrol + maske destekli video üretmek için. ComfyUI çekirdeğindeki yerleşik WanVaceToVideo düğümünü kullanır."
+    }
+  ],
+  "shared_gb": 7.0,
+  "require": {"min_vram_gb": 38, "min_ram_gb": 50, "disk_margin_gb": 25},
+  "limits": {"job_timeout_s": 5400, "stall_s": 1200},
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": ["sageattention"],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {"sageattention": ["--use-sage-attention"]},
+    "ready_node": "WanVaceToVideo",
+    "port": 8188
+  },
+  "draft_preset": "fast",
+  "default_profile": {"40": "fp8-cast", "80": "fp16"},
+  "profiles": {
+    "fp8-cast": {
+      "note": "Comfy-Org/Wan_2.1_ComfyUI_repackaged resmi VACE 14B agirligi; 40GB A100'de UNETLoader fp8_e4m3fn dinamik niceleme ile yukler.",
+      "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+      "weight_dtype": "fp8_e4m3fn",
+      "weights": {
+        "unet": "wan2.1_vace_14B_fp16.safetensors",
+        "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae": "wan_2.1_vae.safetensors"
+      },
+      "files": [
+        {
+          "path": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "dest": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "bytes": 6735906897
+        },
+        {
+          "path": "split_files/vae/wan_2.1_vae.safetensors",
+          "dest": "vae/wan_2.1_vae.safetensors",
+          "bytes": 253815318
+        },
+        {
+          "path": "split_files/diffusion_models/wan2.1_vace_14B_fp16.safetensors",
+          "dest": "diffusion_models/wan2.1_vace_14B_fp16.safetensors",
+          "bytes": 34675323640
+        }
+      ]
+    },
+    "fp16": {
+      "note": "80GB A100 icin tam fp16 hassasiyet (ayni resmi Comfy-Org agirligi).",
+      "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+      "weight_dtype": "default",
+      "weights": {
+        "unet": "wan2.1_vace_14B_fp16.safetensors",
+        "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae": "wan_2.1_vae.safetensors"
+      },
+      "files": [
+        {
+          "path": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "dest": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "bytes": 6735906897
+        },
+        {
+          "path": "split_files/vae/wan_2.1_vae.safetensors",
+          "dest": "vae/wan_2.1_vae.safetensors",
+          "bytes": 253815318
+        },
+        {
+          "path": "split_files/diffusion_models/wan2.1_vace_14B_fp16.safetensors",
+          "dest": "diffusion_models/wan2.1_vace_14B_fp16.safetensors",
+          "bytes": 34675323640
+        }
+      ]
+    }
+  }
+}

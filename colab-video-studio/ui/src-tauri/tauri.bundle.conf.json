@@ -1,0 +1,5 @@
+{
+  "bundle": {
+    "externalBin": ["binaries/studio-engine", "binaries/colab"]
+  }
+}

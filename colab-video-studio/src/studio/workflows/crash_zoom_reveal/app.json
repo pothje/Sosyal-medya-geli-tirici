@@ -1,0 +1,39 @@
+{
+  "id": "crash_zoom_reveal",
+  "order": 2,
+  "name": "Sinematik Crash-Zoom Hook",
+  "category": "social",
+  "badge": "Reels Hook",
+  "kind": "video",
+  "gpu": "A100",
+  "est_cu": 0.4,
+  "motion_id": "crash_zoom",
+  "description": "İlk 1.5 saniyede ürüne hızla yaklaşıp keskin dokuda kilitlenen yüksek dönüşümlü Reels / TikTok açılış kancası.",
+  "director": {
+    "camera_body": "modern_cinema",
+    "lens": "35mm_editorial",
+    "aperture": "f2_8",
+    "lighting": "neon_editorial",
+    "pacing": "chaotic",
+    "motion": "crash_zoom"
+  },
+  "inputs": [
+    {"key": "first", "label": "Kahraman Ürün Fotoğrafı", "type": "image", "required": true},
+    {"key": "product", "label": "Ürün Tarifi", "type": "text", "default": "the handcrafted hero product resting on a clean matte table"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "shots",
+    "items": [
+      {
+        "id_prefix": "crash_zoom",
+        "name": "Crash-Zoom Hook",
+        "mode": "i2v",
+        "first": "{{first}}",
+        "duration_s": "{{duration_s}}",
+        "prompt": "High-impact commercial opening on {{product}}. The camera surges forward in a crisp cinematic crash-zoom during the first second and locks rock-steady onto fine print and material detail while subtle light sweeps across the surface.",
+        "sound": "overall_soundscape: Crisp subtle cinematic whoosh settling into clean studio ambience.\nnon_diegetic_music: Minimal modern percussive commercial beat, low volume."
+      }
+    ]
+  }
+}

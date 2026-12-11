@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <title>Colab Video Studio</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: #09090B; color: #F5F5F7;
+        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        display: grid; place-items: center; overflow: hidden; user-select: none;
+      }
+      main { width: min(520px, 84vw); }
+      h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; }
+      p { margin: 0; color: #a1a1aa; }
+      .bar { height: 3px; margin-top: 22px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 34%; border-radius: 2px; background: #0A84FF; animation: run 1.3s ease-in-out infinite; }
+      @keyframes run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+      @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; opacity: .5; } }
+      .err h1 { color: #FF453A; }
+      .err .bar { display: none; }
+      pre {
+        display: none; margin: 16px 0 0; padding: 12px 14px; border-radius: 10px;
+        background: #141417; border: 1px solid rgba(255,255,255,.1); color: #d4d4d8;
+        font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word;
+        max-height: 40vh; overflow: auto; user-select: text;
+      }
+      .err pre { display: block; }
+    </style>
+  </head>
+  <body>
+    <main id="box">
+      <h1 id="title">Colab Video Studio</h1>
+      <p id="msg">Motor başlatılıyor…</p>
+      <div class="bar"><i></i></div>
+      <pre id="detail"></pre>
+    </main>
+    <script>
+      // Kabuk (Rust) motor acilamazsa bunu cagirir.
+      window.__studioError = function (message, detail) {
+        document.getElementById("box").className = "err";
+        document.getElementById("title").textContent = "Motor başlatılamadı";
+        document.getElementById("msg").textContent = message;
+        document.getElementById("detail").textContent = detail || "";
+      };
+    </script>
+  </body>
+</html>

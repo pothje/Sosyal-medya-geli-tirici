@@ -1,0 +1,60 @@
+{
+  "id": "ugc_talking_presenter",
+  "name": "UGC Konuşan Sunucu (InfiniteTalk)",
+  "category": "social",
+  "order": 15,
+  "badge": "InfiniteTalk",
+  "description": "Tek bir portre ve ses dosyasından (WAV/MP3) InfiniteTalk dudak senkronlu konuşan UGC reklam planı hazırlar.",
+  "est_cu": 2.2,
+  "inputs": [
+    {
+      "key": "portrait",
+      "label": "Sunucu Portresi",
+      "type": "image",
+      "required": true
+    },
+    {
+      "key": "audio",
+      "label": "Ses Dosyası (04_assets/audio/...)",
+      "type": "text",
+      "required": true,
+      "placeholder": "04_assets/audio/ugc_voice.wav"
+    },
+    {
+      "key": "topic",
+      "label": "Sahne / Ürün Bağlamı",
+      "type": "text",
+      "default": "presenting a handcrafted artisanal product with warm genuine enthusiasm"
+    },
+    {
+      "key": "duration_s",
+      "label": "Süre (saniye, maks 30 sn)",
+      "type": "select",
+      "default": "6",
+      "options": ["4", "6", "10", "15", "20", "30"]
+    }
+  ],
+  "recipe": {
+    "type": "shots",
+    "model": "infinitetalk",
+    "items": [
+      {
+        "id_prefix": "ugc_talk",
+        "name": "UGC Konuşan Sunucu",
+        "mode": "i2v",
+        "first": "{{portrait}}",
+        "audio": "{{audio}}",
+        "duration_s": "{{duration_s}}",
+        "director": {
+          "camera_body": "handheld_doc",
+          "lens": "35mm_editorial",
+          "aperture": "f2_8",
+          "lighting": "window_diffused",
+          "motion": "handheld_breathe",
+          "pacing": "single_shot"
+        },
+        "prompt": "Natural UGC video creator speaking warmly directly into the camera, {{topic}}, realistic facial micro-expressions, natural blinking, subtle authentic head and shoulder movement synced cleanly to speech."
+      }
+    ]
+  }
+}

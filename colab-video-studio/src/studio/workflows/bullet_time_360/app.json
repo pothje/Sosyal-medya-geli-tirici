@@ -1,0 +1,32 @@
+{
+  "id": "bullet_time_360",
+  "order": 1,
+  "name": "Bullet-Time 360° Ürün Yörüngesi",
+  "category": "vfx",
+  "badge": "3D Kilitli VFX",
+  "kind": "pipeline",
+  "gpu": "T4 + A100",
+  "est_cu": 0.9,
+  "motion_id": "bullet_freeze",
+  "description": "Zaman donmuşken ürün çevresinde dramatik 65°/360° yörünge çizer; Blender 4-pass + Kategori B ürün kilidiyle baskı sıfır bozulur.",
+  "director": {
+    "camera_body": "modern_cinema",
+    "lens": "85mm_portrait",
+    "aperture": "f2_8",
+    "lighting": "chiaroscuro",
+    "pacing": "dynamic",
+    "motion": "bullet_freeze"
+  },
+  "inputs": [
+    {"key": "scene", "label": "Blender Sahnesi (.blend)", "type": "scene", "required": true},
+    {"key": "ref", "label": "Görünüm Referans Fotoğrafı (opsiyonel)", "type": "image", "required": false},
+    {"key": "protect", "label": "Korunacak Nesneler (virgülle)", "type": "text", "default": "URUN"},
+    {"key": "camera_preset", "label": "Kamera Yörüngesi", "type": "select", "options": ["bullet_freeze", "orbit_360", "arc_low_angle"], "default": "bullet_freeze"},
+    {"key": "product", "label": "Ortam / Atmosfer Tarifi", "type": "text", "default": "a handcrafted product resting on a warm matte oak table with atmospheric studio rim lighting"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "render_and_shot",
+    "prompt": "Dramatic commercial bullet-time showcase around {{product}}. Silky dust particles hang suspended in volumetric light as the camera sweeps smoothly around the locked subject, rich tactile wood grain and authentic reflections."
+  }
+}

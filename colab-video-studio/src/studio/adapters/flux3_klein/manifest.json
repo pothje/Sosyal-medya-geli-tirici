@@ -1,0 +1,318 @@
+{
+  "name": "flux3_klein",
+  "kind": "photo",
+  "display_name": "FLUX 3 Image Klein",
+  "license": {
+    "name": "FLUX Kommunity License v1.0",
+    "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/blob/main/LICENSE.md",
+    "warning": "",
+    "note": "Yıllık geliri 5 milyon $ altındaki işletmeler modeli üretimde çalıştırıp çıktıları ticari amaçla kullanabilir. Çıktı yayınlanmadan önce gözden geçirilmeli; yasanın gerektirdiği yerde yapay zekâ kullanıldığı belirtilmeli."
+  },
+  "gated": true,
+  "constraints": {
+    "dim_multiple": 16,
+    "max_refs": 10,
+    "min_megapixels": 0.5,
+    "max_megapixels": 4.0,
+    "default_megapixels": 2.0,
+    "max_upscale": 4
+  },
+  "defaults": {
+    "_comment": "Comfy-Org/workflow_templates image_flux3_klein_distilled_image_edit (2026-11-18): KSampler 16 adim, cfg 1, euler / simple. Base varyant: 50 adim, cfg 3.5.",
+    "seed": 42,
+    "steps": 16,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "base_steps": 50,
+    "base_cfg": 3.5
+  },
+  "limits": {
+    "job_timeout_s": 1200,
+    "stall_s": 600
+  },
+  "require": {
+    "min_vram_gb": 38,
+    "min_ram_gb": 30,
+    "disk_margin_gb": 15
+  },
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": ["sageattention"],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {"sageattention": ["--use-sage-attention"]},
+    "ready_node": "ReferenceMultiLatent",
+    "port": 8188
+  },
+  "default_profile": {
+    "16": "distilled-int8",
+    "24": "distilled-int8",
+    "40": "distilled-bf16",
+    "80": "distilled-bf16"
+  },
+  "profiles": {
+    "distilled-bf16": {
+      "note": "Damitilmis model, tam hassasiyet (A100 40/80 GB icin en yuksek kalite). Depo kapali: HF anahtari ve sart kabulu gerekir.",
+      "repo": "black-forest-labs/flux-3-image-klein-comfy",
+      "require": {
+        "min_vram_gb": 38,
+        "min_ram_gb": 30,
+        "disk_margin_gb": 15
+      },
+      "weights": {
+        "unet": "flux3-image-klein-bf16.safetensors",
+        "base_unet": "flux3-image-klein-base-bf16.safetensors",
+        "clip": "qwen3vl_4b_bf16.safetensors",
+        "vae": "flux2-vae.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors",
+        "upsampler": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+        "seedvr2_unet": "seedvr2_3b_int8_convrot.safetensors",
+        "seedvr2_vae": "seedvr2_ema_vae_fp16.safetensors"
+      },
+      "files": [
+        {
+          "path": "diffusion_models/flux3-image-klein-bf16.safetensors",
+          "bytes": 11097404512
+        },
+        {
+          "path": "text_encoders/qwen3vl_4b_bf16.safetensors",
+          "bytes": 8875719408
+        },
+        {
+          "path": "vae/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      ],
+      "base_files": [
+        {
+          "path": "diffusion_models/flux3-image-klein-base-bf16.safetensors",
+          "bytes": 11076957072
+        }
+      ],
+      "upsampler_files": [
+        {
+          "path": "text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+          "bytes": 6724090780
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ],
+      "seedvr2_upscale_files": [
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "dest": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "bytes": 3458259704
+        },
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "dest": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "bytes": 501324814
+        }
+      ]
+    },
+    "distilled-int8": {
+      "note": "Damitilmis INT8 ConvRot (11.0 GB toplam): Colab L4 (24 GB) icin ~4x daha ekonomik ve T4 (16 GB) uyumlu.",
+      "repo": "black-forest-labs/flux-3-image-klein-comfy",
+      "require": {
+        "min_vram_gb": 14,
+        "min_ram_gb": 12,
+        "disk_margin_gb": 12
+      },
+      "weights": {
+        "unet": "flux3-image-klein-int8-convrot.safetensors",
+        "base_unet": "flux3-image-klein-base-int8-convrot.safetensors",
+        "clip": "qwen3vl_4b_int8_convrot.safetensors",
+        "vae": "flux2-vae.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors",
+        "upsampler": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+        "seedvr2_unet": "seedvr2_3b_int8_convrot.safetensors",
+        "seedvr2_vae": "seedvr2_ema_vae_fp16.safetensors"
+      },
+      "files": [
+        {
+          "path": "diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+          "bytes": 5827874779
+        },
+        {
+          "path": "text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+          "bytes": 4858559240
+        },
+        {
+          "path": "vae/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      ],
+      "base_files": [
+        {
+          "path": "diffusion_models/flux3-image-klein-base-int8-convrot.safetensors",
+          "bytes": 5807427339
+        }
+      ],
+      "upsampler_files": [
+        {
+          "path": "text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+          "bytes": 6724090780
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ],
+      "seedvr2_upscale_files": [
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "dest": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "bytes": 3458259704
+        },
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "dest": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "bytes": 501324814
+        }
+      ]
+    },
+    "base-bf16": {
+      "note": "DamitiImamis Base BF16 (50 adim, CFG 3.5, A100 40/80 GB): karmasik coklu kisitlar ve maksimum kontrol.",
+      "repo": "black-forest-labs/flux-3-image-klein-comfy",
+      "variant": "base",
+      "require": {
+        "min_vram_gb": 38,
+        "min_ram_gb": 30,
+        "disk_margin_gb": 15
+      },
+      "weights": {
+        "unet": "flux3-image-klein-base-bf16.safetensors",
+        "base_unet": "flux3-image-klein-base-bf16.safetensors",
+        "clip": "qwen3vl_4b_bf16.safetensors",
+        "vae": "flux2-vae.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors",
+        "upsampler": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+        "seedvr2_unet": "seedvr2_3b_int8_convrot.safetensors",
+        "seedvr2_vae": "seedvr2_ema_vae_fp16.safetensors"
+      },
+      "files": [
+        {
+          "path": "diffusion_models/flux3-image-klein-base-bf16.safetensors",
+          "bytes": 11076957072
+        },
+        {
+          "path": "text_encoders/qwen3vl_4b_bf16.safetensors",
+          "bytes": 8875719408
+        },
+        {
+          "path": "vae/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      ],
+      "upsampler_files": [
+        {
+          "path": "text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+          "bytes": 6724090780
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ],
+      "seedvr2_upscale_files": [
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "dest": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "bytes": 3458259704
+        },
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "dest": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "bytes": 501324814
+        }
+      ]
+    },
+    "base-int8": {
+      "note": "Damitilmamis Base INT8 ConvRot (50 adim, CFG 3.5, Colab L4/T4 uyumlu, 11.0 GB).",
+      "repo": "black-forest-labs/flux-3-image-klein-comfy",
+      "variant": "base",
+      "require": {
+        "min_vram_gb": 14,
+        "min_ram_gb": 12,
+        "disk_margin_gb": 12
+      },
+      "weights": {
+        "unet": "flux3-image-klein-base-int8-convrot.safetensors",
+        "base_unet": "flux3-image-klein-base-int8-convrot.safetensors",
+        "clip": "qwen3vl_4b_int8_convrot.safetensors",
+        "vae": "flux2-vae.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors",
+        "upsampler": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+        "seedvr2_unet": "seedvr2_3b_int8_convrot.safetensors",
+        "seedvr2_vae": "seedvr2_ema_vae_fp16.safetensors"
+      },
+      "files": [
+        {
+          "path": "diffusion_models/flux3-image-klein-base-int8-convrot.safetensors",
+          "bytes": 5807427339
+        },
+        {
+          "path": "text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+          "bytes": 4858559240
+        },
+        {
+          "path": "vae/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      ],
+      "upsampler_files": [
+        {
+          "path": "text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+          "bytes": 6724090780
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ],
+      "seedvr2_upscale_files": [
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "dest": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "bytes": 3458259704
+        },
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "dest": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "bytes": 501324814
+        }
+      ]
+    }
+  }
+}

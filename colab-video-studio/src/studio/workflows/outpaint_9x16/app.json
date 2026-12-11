@@ -1,0 +1,27 @@
+{
+  "id": "outpaint_9x16",
+  "order": 5,
+  "name": "Format Dönüştürücü (Outpaint 9:16)",
+  "category": "relight",
+  "badge": "0 CU Maske + AI",
+  "kind": "photo",
+  "gpu": "L4 / A100",
+  "est_cu": 0.1,
+  "motion_id": "dolly_out",
+  "description": "1:1 veya 4:5 ürün fotoğrafını kırpmadan 9:16 Reels / 16:9 Sinema formatına genişletir; orijinal fotoğrafı piksel-kilitli koruyarak üst/alt sahneyi tamamlar.",
+  "director": {
+    "camera_body": "medium_format",
+    "lens": "35mm_editorial",
+    "aperture": "f4",
+    "lighting": "window_diffused"
+  },
+  "inputs": [
+    {"key": "image", "label": "Kaynak Fotoğraf (1:1 veya 4:5)", "type": "image", "required": true},
+    {"key": "target_aspect", "label": "Hedef Format", "type": "select", "options": ["9:16", "16:9", "4:5", "1:1"], "default": "9:16"},
+    {"key": "extend_desc", "label": "Genişleyen Alan Tarifi", "type": "text", "default": "seamlessly continue the matte oak wood table surface, soft sunlit room background, and natural interior depth"}
+  ],
+  "recipe": {
+    "type": "outpaint_aspect",
+    "prompt": "Seamlessly outpaint and extend the outer regions of <ref_image_0> while keeping the locked center image completely untouched: {{extend_desc}}. Match exact perspective, grain, wood grain continuation, and ambient lighting with zero seams."
+  }
+}

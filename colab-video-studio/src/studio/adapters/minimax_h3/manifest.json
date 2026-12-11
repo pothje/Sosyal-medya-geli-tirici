@@ -1,0 +1,541 @@
+{
+  "name": "minimax_h3",
+  "display_name": "MiniMax-H3",
+  "license": {
+    "name": "MiniMax H3 Community License",
+    "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE",
+    "warning": "Çıktılar ABD, AB, Birleşik Krallık ve Güney Kore'de kullanılamaz ve gösterilemez (Madde V.4)."
+  },
+  "capabilities": [
+    "i2v",
+    "flf2v",
+    "l2v",
+    "ref",
+    "control"
+  ],
+  "families": {
+    "i2v": "fl2va",
+    "flf2v": "fl2va",
+    "l2v": "fl2va",
+    "ref": "ref2va",
+    "control": "ref2va"
+  },
+  "audio": true,
+  "constraints": {
+    "fps": 24,
+    "dim_multiple": 32,
+    "frame_base": 5,
+    "frame_step": 17,
+    "min_frames": 124,
+    "max_frames": 345,
+    "default_frames": 124
+  },
+  "components": [
+    {
+      "id": "fl2va",
+      "ready": true,
+      "default": true,
+      "core": true,
+      "gb": 21.0,
+      "modes": [
+        "i2v",
+        "flf2v",
+        "l2v"
+      ],
+      "label": "Kareden sesli videoya (ana model)",
+      "what": "İlk kareden, ilk + son kareden ya da son kareye doğru, senkron sesli video üretir.",
+      "when": "Her MiniMax-H3 projesinin temeli; kapatılamaz."
+    },
+    {
+      "id": "turbo_4step",
+      "ready": true,
+      "default": false,
+      "gb": 2.0,
+      "label": "Turbo taslak (4 adım LoRA)",
+      "what": "20 adım yerine 4 adımda hızlı taslak üretir; kadrajı ve hareketi ucuza görmek için.",
+      "when": "Çok shot'lı işte önce taslak görmek istediğinde: shot'ın kalitesini 'Taslak' yap, beğenince 'Tam'a çevir. Referans ve kontrol modlarında aynı işi ref2v sürümü yapar (ayrı 2 GB). 2026-11-17'de A100'de doğrulandı.",
+      "presets": [
+        "draft"
+      ]
+    },
+    {
+      "id": "turbo_8step",
+      "ready": true,
+      "default": false,
+      "gb": 2.0,
+      "label": "Hızlı final (8 adım LoRA)",
+      "what": "Tam kaliteye yakın sonucu 20 yerine 8 adımda, 768p için damıtılmış LoRA ile verir.",
+      "when": "Toplu üretimde süreyi biraz kısaltmak için: shot'ın kalitesini 'Hızlı' yap. Yalnız kareden videoya modlarında (ilk kare, ilk + son kare, son kare) var; referans ve kontrol modlarında yok. 2026-11-17'de A100'de doğrulandı.",
+      "presets": [
+        "fast"
+      ],
+      "preset_modes": [
+        "i2v",
+        "flf2v",
+        "l2v"
+      ]
+    },
+    {
+      "id": "ref2va",
+      "ready": true,
+      "default": false,
+      "gb": 21.0,
+      "label": "Referanstan video (ref2va)",
+      "what": "Bir referans görseldeki ürünü ya da karakteri yeni bir sahnede tutarlı biçimde canlandırır; ilk kare gerekmez.",
+      "when": "Aynı ürünün birçok sahnede aynı görünmesi gerektiğinde. Prompt görseli '<Picture 1>' diye anmalı. Ana modelden ayrı bir 21 GB model iner. 2026-11-17'de A100'de doğrulandı.",
+      "modes": [
+        "ref"
+      ]
+    },
+    {
+      "id": "controlnet_union",
+      "ready": true,
+      "default": false,
+      "gb": 4.5,
+      "label": "Graybox kontrolü (ControlNet Union)",
+      "what": "Blender'dan alınan derinlik / graybox videosundaki kamera ve hareketi izler; istenirse bir referans görselle birlikte.",
+      "when": "Kamera hareketini Blender'da belirleyip sesli H3 çıktısı istediğinde. Derinlik videosu en uygun kontrol girdisidir. Referanstan video modelinin üstünde çalışır, o yüzden onu da açar. 2026-11-17'de A100'de doğrulandı.",
+      "modes": [
+        "control"
+      ],
+      "requires": [
+        "ref2va"
+      ]
+    },
+    {
+      "id": "bf16",
+      "ready": false,
+      "default": false,
+      "gb": 40.2,
+      "label": "Tam hassasiyet (bf16, 80 GB kart)",
+      "what": "Sıkıştırılmamış ana model.",
+      "when": "Yalnız 80 GB ekran kartında. Henüz bu programda denenmedi."
+    },
+    {
+      "id": "hybrid_unet",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 21.0,
+      "label": "Hibrit Tek Model (fl2va + ref2va · hybrid-40)",
+      "what": "Tek 21 GB indirme ile hem ilk-kare (i2v/flf2v) hem referans (ref2va) üretir; 768p v1.2/8-adım Turbo LoRA'ları açar.",
+      "when": "Aynı projede hem i2v hem ref sahneleri kullanırken indirme boyutunu yarıya indirmek için açın."
+    },
+    {
+      "id": "latent_upscaler",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 0.7,
+      "label": "2-Aşama Latent ×2 Büyütücü (1080p/2K)",
+      "what": "İlk geçişte yarı çözünürlük üretip ComfyUI yerel MiniMaxH3LatentUpscaleWithModel ile latent uzayda ×2 keskinleştirir (özel eklenti gerekmez).",
+      "when": "En yüksek keskinlik gereken ana teslimlerde açın."
+    },
+    {
+      "id": "regenerate_2k",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 0.16,
+      "requires": [
+        "latent_upscaler"
+      ],
+      "label": "Regenerate-2K Detay Refiner LoRA",
+      "what": "Latent ×2 ikinci geçişine 155 MB Open-H3-Regenerate-2K refiner LoRA katmanı ekler (A100-40GB uyumlu).",
+      "when": "1080p/2K çekimlerde mikro doku ve keskinliği artırmak için Latent ×2 ile birlikte açın."
+    },
+    {
+      "id": "realism_people",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 0.13,
+      "label": "İnsan / El Gerçekçiliği LoRA (r34l1sm)",
+      "what": "fal/MiniMax-H3-Realism-People-LoRA (131 MB) ile el, parmak ve insan cildi gerçekçiliğini artırır.",
+      "when": "Karakterin veya ellerin ürünü tuttuğu sahnelerde açın."
+    },
+    {
+      "id": "anyflow2_4step",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 2.8,
+      "label": "AnyFlow 2.0 (NVIDIA 4-Adım Hızlı Final LoRA)",
+      "what": "NVIDIA AnyFlow 2.0 (arXiv:2612.05524, Apache 2.0) 128-tabanlı DTR damıtmasıyla 20 adım yerine 4 adımda (cfg=1.0, ~5x hızlı) yüksek kalite ve çeşitlilikle sesli video üretir.",
+      "when": "Özellikle Ref2VA (referanstan video) çekimlerinde düşük CU ile tam kaliteye yakın hızlı üretim için açın ve sahne kalitesini 'AnyFlow 2.0' seçin.",
+      "presets": [
+        "anyflow2"
+      ]
+    }
+  ],
+  "shared_gb": 33.0,
+  "defaults": {
+    "steps": 20,
+    "seed": 42,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "preset": "full"
+  },
+  "presets": {
+    "_comment": "'*' = her mod. full: resmi sablon degeri 20 adim (Comfy-Org/workflow_templates video_minimax_h3_i2v, 2026-11-18); 2026-11-14'te A100'de 10 adimla dogrulanmisti, 20 adim henuz calistirilmadi. draft / fast: lightx2v Turbo LoRA'lari; LoRA yazarlarinin ayari: euler + LoRA'nin egitildigi sigma kaydirmasi (weights.lora_shifts). fast yalniz fl2va ailesinde var.",
+    "*": {
+      "full": {
+        "steps": 20,
+        "lora": false
+      },
+      "draft": {
+        "steps": 4,
+        "lora": true,
+        "sampler": "euler"
+      },
+      "fast": {
+        "steps": 8,
+        "lora": true,
+        "sampler": "euler"
+      },
+      "anyflow2": {
+        "steps": 4,
+        "lora": true,
+        "sampler": "euler",
+        "anyflow2": true
+      }
+    }
+  },
+  "limits": {},
+  "require": {
+    "min_vram_gb": 38,
+    "min_ram_gb": 50,
+    "disk_margin_gb": 20
+  },
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": [
+      "sageattention"
+    ],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {
+      "sageattention": [
+        "--use-sage-attention"
+      ]
+    },
+    "ready_node": "MiniMaxH3ImageToVideo",
+    "port": 8188
+  },
+  "default_profile": {
+    "40": "validated-40",
+    "80": "validated-40"
+  },
+  "profiles": {
+    "validated-40": {
+      "note": "Ana modeller int8_convrot (depo README'si fp8_scaled yerine bunu onerir; metin kodlayici zaten int8 ve 2026-11-14/15'te A100-40GB'de calisti). int8 ana model, 768p 8 adim LoRA ve sigma kaydirma henuz A100'de calistirilmadi.",
+      "repo": "Comfy-Org/MiniMax-H3",
+      "weights": {
+        "clip": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "video_vae": "minimax_h3_video_vae_fp16.safetensors",
+        "audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
+        "fl2va": {
+          "unet": "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+        },
+        "ref2va": {
+          "unet": "minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+        },
+        "loras": {
+          "fl2va": {
+            "draft": "minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors",
+            "fast": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+            "anyflow2": "AnyFlow2-H3-T2VA-33B-4step.pt"
+          },
+          "ref2va": {
+            "draft": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+            "anyflow2": "AnyFlow2-H3-Ref2VA-33B-4step.pt"
+          }
+        },
+        "control_patch": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors",
+        "latent_upscaler": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+        "realism_lora": "h3-realism-people-t2v-i2v-r2v.safetensors",
+        "regenerate_lora": "minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors",
+        "lora_shifts": {
+          "minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors": [
+            6,
+            3
+          ],
+          "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors": [
+            6,
+            3
+          ],
+          "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors": [
+            12,
+            3
+          ],
+          "AnyFlow2-H3-T2VA-33B-4step.pt": [
+            12,
+            3
+          ],
+          "AnyFlow2-H3-Ref2VA-33B-4step.pt": [
+            12,
+            3
+          ]
+        }
+      },
+      "files": [
+        {
+          "path": "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "bytes": 27141342152
+        },
+        {
+          "path": "vae/minimax_h3_video_vae_fp16.safetensors",
+          "bytes": 5207808496
+        },
+        {
+          "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
+          "bytes": 605254808
+        }
+      ],
+      "lora_files": {
+        "fl2va": {
+          "draft": [
+            {
+              "path": "loras/minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors",
+              "bytes": 1956192992
+            }
+          ],
+          "fast": [
+            {
+              "repo": "lightx2v/Minimax-h3-Turbo",
+              "path": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+              "dest": "loras/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+              "bytes": 1956193000
+            }
+          ],
+          "anyflow2": [
+            {
+              "repo": "dc-ai/AnyFlow2-LoRA-Collections",
+              "path": "H3-T2VA-33B/AnyFlow2-H3-T2VA-33B-4step.pt",
+              "dest": "loras/AnyFlow2-H3-T2VA-33B-4step.pt",
+              "bytes": 2781318181
+            }
+          ]
+        },
+        "ref2va": {
+          "draft": [
+            {
+              "path": "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+              "bytes": 1956193000
+            }
+          ],
+          "anyflow2": [
+            {
+              "repo": "dc-ai/AnyFlow2-LoRA-Collections",
+              "path": "H3-Ref2VA-33B/AnyFlow2-H3-Ref2VA-33B-4step.pt",
+              "dest": "loras/AnyFlow2-H3-Ref2VA-33B-4step.pt",
+              "bytes": 2781319449
+            }
+          ]
+        }
+      },
+      "family_files": {
+        "fl2va": [
+          {
+            "path": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+            "bytes": 20970379616
+          }
+        ],
+        "ref2va": [
+          {
+            "path": "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+            "bytes": 20970379616
+          }
+        ]
+      },
+      "patch_files": [
+        {
+          "path": "model_patches/minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors",
+          "bytes": 4531220608
+        }
+      ],
+      "upscaler_files": [
+        {
+          "repo": "LBH-123-AI/Minimax_h3_latent_Upscaler",
+          "path": "minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+          "dest": "latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+          "bytes": 690592992
+        }
+      ],
+      "realism_files": [
+        {
+          "repo": "fal/MiniMax-H3-Realism-People-LoRA",
+          "path": "h3-realism-people-t2v-i2v-r2v.safetensors",
+          "dest": "loras/h3-realism-people-t2v-i2v-r2v.safetensors",
+          "bytes": 131229656
+        }
+      ],
+      "regenerate_files": [
+        {
+          "repo": "Kijai/MiniMax-H3-experimental",
+          "path": "loras/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors",
+          "dest": "loras/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors",
+          "bytes": 155133472
+        }
+      ]
+    },
+    "hybrid-40": {
+      "note": "Hibrit tek-indirme (fl2va+ref2va birlesik int8), guncel 768p turbo LoRA'lar, opsiyonel Latent x2, Regenerate-2K ve Realism LoRA. NVFP4 bilinçli olarak hariçtir.",
+      "repo": "Comfy-Org/MiniMax-H3",
+      "weights": {
+        "clip": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "video_vae": "minimax_h3_video_vae_fp16.safetensors",
+        "audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
+        "fl2va": {
+          "unet": "minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors"
+        },
+        "ref2va": {
+          "unet": "minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors"
+        },
+        "loras": {
+          "fl2va": {
+            "draft": "minimax_h3_fl2v_turbo_4step_v1.2_768p_comfyui_bf16.safetensors",
+            "fast": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+            "anyflow2": "AnyFlow2-H3-T2VA-33B-4step.pt"
+          },
+          "ref2va": {
+            "draft": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+            "fast": "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+            "anyflow2": "AnyFlow2-H3-Ref2VA-33B-4step.pt"
+          }
+        },
+        "control_patch": "minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors",
+        "latent_upscaler": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+        "realism_lora": "h3-realism-people-t2v-i2v-r2v.safetensors",
+        "regenerate_lora": "minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors",
+        "lora_shifts": {
+          "minimax_h3_fl2v_turbo_4step_v1.2_768p_comfyui_bf16.safetensors": [6, 3],
+          "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors": [6, 3],
+          "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors": [12, 3],
+          "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors": [6, 3],
+          "AnyFlow2-H3-T2VA-33B-4step.pt": [12, 3],
+          "AnyFlow2-H3-Ref2VA-33B-4step.pt": [12, 3]
+        }
+      },
+      "files": [
+        {
+          "path": "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "bytes": 27141342152
+        },
+        {
+          "path": "vae/minimax_h3_video_vae_fp16.safetensors",
+          "bytes": 5207808496
+        },
+        {
+          "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
+          "bytes": 605254808
+        }
+      ],
+      "lora_files": {
+        "fl2va": {
+          "draft": [
+            {
+              "repo": "lightx2v/Minimax-h3-Turbo",
+              "path": "minimax_h3_fl2v_turbo_4step_v1.2_768p_comfyui_bf16.safetensors",
+              "dest": "loras/minimax_h3_fl2v_turbo_4step_v1.2_768p_comfyui_bf16.safetensors",
+              "bytes": 1956193000
+            }
+          ],
+          "fast": [
+            {
+              "repo": "lightx2v/Minimax-h3-Turbo",
+              "path": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+              "dest": "loras/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+              "bytes": 1956193000
+            }
+          ],
+          "anyflow2": [
+            {
+              "repo": "dc-ai/AnyFlow2-LoRA-Collections",
+              "path": "H3-T2VA-33B/AnyFlow2-H3-T2VA-33B-4step.pt",
+              "dest": "loras/AnyFlow2-H3-T2VA-33B-4step.pt",
+              "bytes": 2781318181
+            }
+          ]
+        },
+        "ref2va": {
+          "draft": [
+            {
+              "path": "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+              "bytes": 1956193000
+            }
+          ],
+          "fast": [
+            {
+              "repo": "lightx2v/Minimax-h3-Turbo",
+              "path": "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+              "dest": "loras/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+              "bytes": 1956193000
+            }
+          ],
+          "anyflow2": [
+            {
+              "repo": "dc-ai/AnyFlow2-LoRA-Collections",
+              "path": "H3-Ref2VA-33B/AnyFlow2-H3-Ref2VA-33B-4step.pt",
+              "dest": "loras/AnyFlow2-H3-Ref2VA-33B-4step.pt",
+              "bytes": 2781319449
+            }
+          ]
+        }
+      },
+      "family_files": {
+        "fl2va": [
+          {
+            "repo": "smhfacct/Minimax-H3-fl2va-ref2va-hybrid-models",
+            "path": "minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors",
+            "dest": "diffusion_models/minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors",
+            "bytes": 20970379632
+          }
+        ],
+        "ref2va": [
+          {
+            "repo": "smhfacct/Minimax-H3-fl2va-ref2va-hybrid-models",
+            "path": "minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors",
+            "dest": "diffusion_models/minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors",
+            "bytes": 20970379632
+          }
+        ]
+      },
+      "patch_files": [
+        {
+          "path": "model_patches/minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors",
+          "bytes": 4531220608
+        }
+      ],
+      "upscaler_files": [
+        {
+          "repo": "LBH-123-AI/Minimax_h3_latent_Upscaler",
+          "path": "minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+          "dest": "latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+          "bytes": 690592992
+        }
+      ],
+      "realism_files": [
+        {
+          "repo": "fal/MiniMax-H3-Realism-People-LoRA",
+          "path": "h3-realism-people-t2v-i2v-r2v.safetensors",
+          "dest": "loras/h3-realism-people-t2v-i2v-r2v.safetensors",
+          "bytes": 131229656
+        }
+      ],
+      "regenerate_files": [
+        {
+          "repo": "Kijai/MiniMax-H3-experimental",
+          "path": "loras/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors",
+          "dest": "loras/minimax_h3_open_regenerate_2k_refiner_rank_16_bf16.safetensors",
+          "bytes": 155133472
+        }
+      ]
+    }
+  },
+  "draft_preset": "draft"
+}

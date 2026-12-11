@@ -1,0 +1,259 @@
+{
+  "name": "qwen_image21",
+  "kind": "photo",
+  "display_name": "Qwen-Image 2.1 (Karakter, Portre, AnyAngle & 360°)",
+  "license": {
+    "name": "Qwen Research License Agreement",
+    "url": "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE",
+    "warning": "Qwen Research License (araştırma/değerlendirme odaklı; ticari dağıtım şartlarını kontrol edin).",
+    "note": "128 görsellik kıyaslamada karakter turnaround sheet, tam kadraj portre ve 360° oda üretiminde 1. sırada. Gated değil (HF şart kabulu gerekmez), 17.3 GB INT8 ile L4 24 GB'de çalışır."
+  },
+  "gated": false,
+  "constraints": {
+    "dim_multiple": 32,
+    "max_refs": 10,
+    "min_megapixels": 0.5,
+    "max_megapixels": 4.0,
+    "default_megapixels": 1.0,
+    "max_upscale": 4
+  },
+  "defaults": {
+    "seed": 42,
+    "steps": 40,
+    "cfg": 4.0,
+    "turbo_steps": 8,
+    "turbo_cfg": 1.0,
+    "lora_steps": 25,
+    "lora_cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "negative": ""
+  },
+  "limits": {
+    "job_timeout_s": 1800,
+    "stall_s": 600
+  },
+  "require": {
+    "min_vram_gb": 20,
+    "min_ram_gb": 28,
+    "disk_margin_gb": 22
+  },
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": [
+      "sageattention"
+    ],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {
+      "sageattention": [
+        "--use-sage-attention"
+      ]
+    },
+    "ready_node": "TextEncodeQwenImage21",
+    "port": 8188
+  },
+  "default_profile": {
+    "24": "int8",
+    "40": "bf16",
+    "80": "bf16"
+  },
+  "profiles": {
+    "int8": {
+      "note": "Qwen-Image 2.1 INT8 ConvRot (17.3 GB toplam): L4 24 GB ve A100 40 GB uyumlu; Full (40 adim CFG 4) + Turbo (8 adim CFG 1) + AnyAngle + 360 Outpaint + BiRefNet + MoGe 3.",
+      "repo": "Comfy-Org/Qwen-Image-2.1",
+      "require": {
+        "min_vram_gb": 20,
+        "min_ram_gb": 28,
+        "disk_margin_gb": 22
+      },
+      "weights": {
+        "unet": "qwen_image_2.1_int8_convrot.safetensors",
+        "turbo_unet": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "clip": "qwen3vl_8b_int8_convrot.safetensors",
+        "vae": "qwen_image_2.1_vae_bf16.safetensors",
+        "any_angle_lora": "QI2.1_AnyAngle.safetensors",
+        "pano_360_lora": "qwen_image_2_1_360_panorama_outpaint_lora_v0_1.safetensors",
+        "birefnet": "birefnet.safetensors",
+        "moge_3": "moge_3_vitg_fp16.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors",
+        "seedvr2_unet": "seedvr2_3b_int8_convrot.safetensors",
+        "seedvr2_vae": "seedvr2_ema_vae_fp16.safetensors"
+      },
+      "files": [
+        {
+          "path": "diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+          "bytes": 7256783064
+        },
+        {
+          "path": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+          "bytes": 9350798360
+        },
+        {
+          "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+          "bytes": 675509688
+        }
+      ],
+      "turbo_files": [
+        {
+          "path": "diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors",
+          "bytes": 7256787829
+        }
+      ],
+      "any_angle_files": [
+        {
+          "repo": "lilylilith/QI_2.1_AnyAngle",
+          "path": "QI2.1_AnyAngle.safetensors",
+          "dest": "loras/QI2.1_AnyAngle.safetensors",
+          "bytes": 119590312
+        }
+      ],
+      "pano_360_files": [
+        {
+          "repo": "nomadoor/qwen-image-2.1-360-panorama-outpaint-lora",
+          "path": "qwen_image_2_1_360_panorama_outpaint_lora_v0_1.safetensors",
+          "dest": "loras/qwen_image_2_1_360_panorama_outpaint_lora_v0_1.safetensors",
+          "bytes": 159435984
+        }
+      ],
+      "birefnet_files": [
+        {
+          "repo": "Comfy-Org/BiRefNet",
+          "path": "background_removal/birefnet.safetensors",
+          "dest": "background_removal/birefnet.safetensors",
+          "bytes": 444473596
+        }
+      ],
+      "moge_files": [
+        {
+          "repo": "Comfy-Org/MoGe",
+          "path": "geometry_estimation/moge_3_vitg_fp16.safetensors",
+          "dest": "geometry_estimation/moge_3_vitg_fp16.safetensors",
+          "bytes": 2501605198
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ],
+      "seedvr2_upscale_files": [
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "dest": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "bytes": 3458259704
+        },
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "dest": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "bytes": 501324814
+        }
+      ]
+    },
+    "bf16": {
+      "note": "Qwen-Image 2.1 tam hassasiyet BF16 (32.4 GB): A100 80 GB / H100 icin maksimum cilt dokusu ve karakter tutarliligi.",
+      "repo": "Comfy-Org/Qwen-Image-2.1",
+      "require": {
+        "min_vram_gb": 38,
+        "min_ram_gb": 48,
+        "disk_margin_gb": 25
+      },
+      "weights": {
+        "unet": "qwen_image_2.1_bf16.safetensors",
+        "turbo_unet": "qwen_image_2.1_turbo_bf16.safetensors",
+        "clip": "qwen3vl_8b_bf16.safetensors",
+        "vae": "qwen_image_2.1_vae_bf16.safetensors",
+        "any_angle_lora": "QI2.1_AnyAngle.safetensors",
+        "pano_360_lora": "qwen_image_2_1_360_panorama_outpaint_lora_v0_1.safetensors",
+        "birefnet": "birefnet.safetensors",
+        "moge_3": "moge_3_vitg_fp16.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors",
+        "seedvr2_unet": "seedvr2_3b_int8_convrot.safetensors",
+        "seedvr2_vae": "seedvr2_ema_vae_fp16.safetensors"
+      },
+      "files": [
+        {
+          "path": "diffusion_models/qwen_image_2.1_bf16.safetensors",
+          "bytes": 14230280616
+        },
+        {
+          "path": "text_encoders/qwen3vl_8b_bf16.safetensors",
+          "bytes": 17534334616
+        },
+        {
+          "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+          "bytes": 675509688
+        }
+      ],
+      "turbo_files": [
+        {
+          "path": "diffusion_models/qwen_image_2.1_turbo_bf16.safetensors",
+          "bytes": 14230280616
+        }
+      ],
+      "any_angle_files": [
+        {
+          "repo": "lilylilith/QI_2.1_AnyAngle",
+          "path": "QI2.1_AnyAngle.safetensors",
+          "dest": "loras/QI2.1_AnyAngle.safetensors",
+          "bytes": 119590312
+        }
+      ],
+      "pano_360_files": [
+        {
+          "repo": "nomadoor/qwen-image-2.1-360-panorama-outpaint-lora",
+          "path": "qwen_image_2_1_360_panorama_outpaint_lora_v0_1.safetensors",
+          "dest": "loras/qwen_image_2_1_360_panorama_outpaint_lora_v0_1.safetensors",
+          "bytes": 159435984
+        }
+      ],
+      "birefnet_files": [
+        {
+          "repo": "Comfy-Org/BiRefNet",
+          "path": "background_removal/birefnet.safetensors",
+          "dest": "background_removal/birefnet.safetensors",
+          "bytes": 444473596
+        }
+      ],
+      "moge_files": [
+        {
+          "repo": "Comfy-Org/MoGe",
+          "path": "geometry_estimation/moge_3_vitg_fp16.safetensors",
+          "dest": "geometry_estimation/moge_3_vitg_fp16.safetensors",
+          "bytes": 2501605198
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ],
+      "seedvr2_upscale_files": [
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "dest": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "bytes": 3458259704
+        },
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "dest": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "bytes": 501324814
+        }
+      ]
+    }
+  }
+}

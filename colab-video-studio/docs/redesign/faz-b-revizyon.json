@@ -1,0 +1,945 @@
+{
+ "delta": {
+  "resolved": [
+   {
+    "gap": "MAJOR: B1/B17 conflict on mixed models or profiles. make_plan takes one adapter (photo.py:154-156, 225-229). validate runs over the whole project. profile_for raises KeyError (adapters/base.py:101-105). Chained digests break across groups (photo.py:276-279). B17 had no session order.",
+    "resolution": "make_plan gains a per-photo resolver, resolve(photo) -> (adapter, profile). The default resolver keeps today's behaviour: photo_adapter(project) plus the bucket profile.\n\nValidation runs per (adapter, group) on project.model_copy(update={'photos': group}). Adapter validate only loops project.photos (flux3_klein/__init__.py:39-60, qwen_edit/__init__.py:145-160). A photo that fails validation, or whose recorded profile its adapter does not know, becomes a per-photo state ('geçersiz: …' or 'profil bulunamadı'). It is never raised, so summary stops reading the whole project invalid (server.py:226).\n\nDigests:\n- are computed over the FULL project in dependency order, each photo under its own (adapter, profile);\n- a chained digest uses each dep's digest under the dep's own resolver;\n- `only` filters only the emitted jobs.\n\nThis also fixes a second bug. Today a dep outside `only` is hashed as a file source (photo.py:244-262), so every partial run (orchestrator.py:404-405) and _sync_photo_fresh (server.py:1029) stamp a digest that differs from the full-plan chained digest. A dep outside `only` still ships its on-disk file to the VM under names[key]=f'{dep}.png', so the graph is identical.\n\nB17 orders model sessions topologically over cross-group chain edges. A cross-group cycle is a plan error, 'modeller arası döngü'. run-plan lists the session order. A test covers a FLUX parent, a Qwen child and a mixed-profile chain.",
+    "spec_sections_changed": [
+     "backend_changes B1, B2, B17"
+    ]
+   },
+   {
+    "gap": "MAJOR: a stale gorseller JPG ships after a photo stops needing a deliverable. finish_photos skips it (photo.py:646-659) and export prefers it (etsy_export.py:118-123).",
+    "resolution": "Add B36, prune_deliverables(pdir, project). For each photo where deliverable_needed(ph) is false (photo.py:646-647) and 05_outputs/gorseller/<id>.jpg exists, it moves the JPG to 05_outputs/_trash/<change_id>/ and journals it as file_trash.\n\nfinish_photos calls it first. So do the B10 photo PATCH, B30 use_take and B14 item delete. export_etsy_pack calls it before it collects files, as a safety net.\n\nB36 ships in C4 with a minimal trash.move helper; the full B14 UI arrives in C10. Test: remove the last overlay, export, and check that the pack uses the keyframe PNG.",
+    "spec_sections_changed": [
+     "backend_changes B36, B10, B14, B19, B30"
+    ]
+   },
+   {
+    "gap": "MAJOR: an fcntl lock on project.json cannot work with tmp.replace (server.py:770). Index writes (orchestrator.py:223-228, 779, 887; render.py:224, 300; cloud_api.py:956, 996; server.py:1038) are unlocked and use load-then-save.",
+    "resolution": "B11 locks a sidecar file, <project>/.studio.lock, with fcntl.flock(LOCK_EX). spec_store.project_lock(pdir) is held across read, validate, backup and replace in write_spec, and around feedback._save (feedback.py:37-42).\n\nsave_index is replaced by update_index(pdir, out_dir, {id: rec | None}). It re-reads the index under the same lock, merges only the given records and replaces the file. Every listed caller, B30 and B14 use it. A runner therefore never writes back a whole index it loaded earlier, which is how a concurrent use_take was lost.\n\nTests:\n- two processes interleave MCP set_photo with an HTTP PATCH on other items, and both changes survive;\n- a runner update_index interleaves with use_take, and both records survive.",
+    "spec_sections_changed": [
+     "backend_changes B11, B12, B30"
+    ]
+   },
+   {
+    "gap": "MAJOR: take switches during a run are unguarded.",
+    "resolution": "Two layers.\n\n(1) Running. While a stage runs, the engine holds an flock on <project>/.studio.run. The file holds the approved ids plus their chain dependents. use_take, from any process including the MCP restore_history tool (mcp_server.py:572-576), tries the lock non-blocking. If the lock is held and the item is listed, it refuses with 'Süren koşu bu öğeyi üretiyor · koşu bitince seçin'. flock is released when the process dies, so a crash leaves no stale block.\n\n(2) Queued. The HTTP path refuses the same way when an in-process JobManager queued job's approved set contains the item or a dependent. B2 approval also stores the current take sha256 of each approved item, from the index record. A runner skips an item whose take sha changed since approval as 'onaydan sonra değişti'. This covers MCP switches while a job is queued, with no cross-process queue state.",
+    "spec_sections_changed": [
+     "backend_changes B2, B30",
+     "screens: Öğe tuvali ve Sürümler"
+    ]
+   },
+   {
+    "gap": "MAJOR: the B16 photo_model split misses creators (product_catalog.py:309, soul_id.py:170, server.py:784-799, qwen switch_to_qwen at adapters/qwen_edit/__init__.py:272-273, the MCP enum at mcp_server.py:57).",
+    "resolution": "Simplified so that no creator or migration has to change shape. The existing encoding stays: model in PHOTO_ADAPTERS means photo-only (lint.py:89-91).\n\nphoto_model is set ONLY when model is a video adapter. A normaliser in Project's model_validator(mode='before') drops photo_model when model is in PHOTO_ADAPTERS. photo_adapter reads photo_model when it is set, else model if it is a photo adapter, else DEFAULT_MODEL.\n\nvideo/enable sets model=<video> and photo_model=<previous photo model>. video/disable sets model=photo_model and removes photo_model.\n\nWhat follows:\n- Every existing creator (catalog, soul, Workspace.create, the MCP enum) already writes a valid shape. No migration is needed, and is_photo_only cannot disagree with photo_model.\n- Only switch_to_qwen changes: on a video project it sets photo_model, otherwise model. The UI never uses it (B17).\n\nTest: every creator's output satisfies the invariant.",
+    "spec_sections_changed": [
+     "backend_changes B16",
+     "implementation_order C6"
+    ]
+   },
+   {
+    "gap": "MINOR: B12 writer list incomplete (server.py:797, 2475, 2541).",
+    "resolution": "Added to B12:\n- server.py:797 (Workspace.create write_text);\n- server.py:2475 (r_scene_delete, journaled as type spec, with the scene recipe as the removed item);\n- server.py:2541 (the video-pack renders writer).",
+    "spec_sections_changed": [
+     "backend_changes B12"
+    ]
+   },
+   {
+    "gap": "MINOR / DECISION 3: scenes cannot be removed.",
+    "resolution": "Add B37, which covers two things that were checked separately.\n\n(a) Scene Builder recipes: raw['scenes'], removed by r_scene_delete (server.py:2466-2476; scene_builder.py:839-844). The route is wrapped in write_spec and journaled.\n\n(b) .blend files: 04_assets/blender_scenes/<stem>.blend (project.py:20). The new route DELETE /api/projects/{name}/blend/{stem} returns dependents: the renders with r.scene == stem (render.py:179-185), plus the B10 dependents of those renders. It refuses with 409 unless cascade='remove_renders'. It moves the .blend, and optionally the render outputs, to trash, and journals file_trash. It is refused while the run lock lists those renders.\n\n3D & Render gets a 'Sahneyi kaldır…' row action. Scene Builder recipes get 'Tarifi kaldır…'.",
+    "spec_sections_changed": [
+     "backend_changes B37",
+     "screens: 3D & Render aşaması"
+    ]
+   },
+   {
+    "gap": "MINOR: the stored run_approval text has contradictions.",
+    "resolution": "Rewritten as one merged text in screens_changed 'Çalıştırma Onayı'. It removes 'reattach', the 1.5× default, 'defaults to 30', the 'GPU profili değişti' reason and the '6 hazır fotoğraf da yeniden üretilir' warning. Mockups must copy only this text.",
+    "spec_sections_changed": [
+     "run_approval",
+     "screens: Çalıştırma Onayı"
+    ]
+   },
+   {
+    "gap": "MINOR: a stage_result through on_status wipes job['status'] (jobs.py:164).",
+    "resolution": "on_status pops 'stage_result' first. It appends the entry to job['result'].setdefault('stage_results', []) and calls self._save(). Only the remaining keys replace job['status'], and an on_status carrying only stage_result leaves status untouched.",
+    "spec_sections_changed": [
+     "backend_changes B5"
+    ]
+   },
+   {
+    "gap": "MINOR: B7 duplicates the max_cu_per_job setting (settings.py:25).",
+    "resolution": "No new key. B7 widens max_cu_per_job from a per-session cap (server.py:1346, 1384) to a per-job cap across all stages. 0 keeps meaning 'sınır yok'. The dialog prefills from it.",
+    "spec_sections_changed": [
+     "backend_changes B7",
+     "screens: Ayarlar"
+    ]
+   },
+   {
+    "gap": "MINOR: take_override has no lifecycle.",
+    "resolution": "rec.take_override is deleted by three things:\n- any update_index write from a generation run (the runner writes a full new record without that key);\n- use_take with with_settings=true;\n- use_take of a take whose manifest digest equals the current spec digest.\n\nB30 tests cover generation after an override and with_settings=true.",
+    "spec_sections_changed": [
+     "backend_changes B30"
+    ]
+   },
+   {
+    "gap": "MINOR: the B31 revs poll misses asset and notes changes.",
+    "resolution": "The rev tuple adds two mtimes, each the max over its directory or file:\n- the input asset dirs (ASSET_KINDS, server.py:233-240);\n- 05_outputs/feedback_notes.json (feedback.py:18).\n\nThis needs no B12 or B13 dependency.",
+    "spec_sections_changed": [
+     "backend_changes B31"
+    ]
+   },
+   {
+    "gap": "MINOR: C0 'nothing written' is not guaranteed, because conform_input writes to the cache (photo.py:310-323).",
+    "resolution": "The no-write flag moves into B1 (C0). make_plan(write_cache=False) skips conform_input and prepare_retouch_context. The digest uses `sources` and `names` (path.name), not the conformed files (photo.py:262-275).\n\nA photo with a retouch whose context file is missing reads 'Rötuş sırada'. One whose context file exists uses it read-only.\n\nAll freshness callers use write_cache=False. Only runners use True.",
+    "spec_sections_changed": [
+     "backend_changes B1, B2",
+     "implementation_order C0"
+    ]
+   },
+   {
+    "gap": "MINOR: B33 used a blocking confirm on the main thread, and quit-check could hang (main.rs:233-239, 412).",
+    "resolution": "Quit flow:\n- On CloseRequested call api.prevent_close(); on ExitRequested call api.prevent_exit().\n- quit-check runs on a std::thread with 1 s connect and 2 s read timeouts.\n- The dialog uses tauri-plugin-dialog's non-blocking MessageDialogBuilder::show(callback).\n- On yes: stop_engine, then app_handle.exit(0). An exit flag skips the guard on re-entry.\n- When the check fails or times out, the app quits without the confirm.",
+    "spec_sections_changed": [
+     "backend_changes B33"
+    ]
+   },
+   {
+    "gap": "DECISION 3 violation: Blender scenes and .blend files cannot be removed from the UI",
+    "resolution": "Resolved by B37 and the 3D & Render 'Sahneyi kaldır…' and 'Tarifi kaldır…' actions, shipped in C10.",
+    "spec_sections_changed": [
+     "backend_changes B37",
+     "implementation_order C10"
+    ]
+   }
+  ],
+  "backend_changes": [
+   {
+    "id": "B1",
+    "change": "Truthful photo state.\n\nmake_plan(d, project, bucket, profile, only, prefix, resolve=None, write_cache=True):\n- resolve(photo) -> (adapter, profile). The default is photo_adapter(project) plus profile_for(bucket, profile), which is today's behaviour (photo.py:221-229).\n- Validation runs per adapter group on project.model_copy(update={'photos': group}) (adapters validate over project.photos only).\n- A photo with validation errors, or a profile unknown to its adapter (base.py:101-105 KeyError caught per photo), gets state invalid or profile_missing. Nothing raises for single photos.\n- Digests are computed over all photos in dependency order, each under its own resolver. A chained digest uses the deps' own digests (photo.py:276-279). `only` filters only the emitted jobs. A dep outside `only` ships its on-disk file under names[key]=f'{dep}.png', so the graph is identical.\n- write_cache=False skips conform_input and prepare_retouch_context. Retouch with a missing context file reads 'Rötuş sırada'.\n\nWorkspace.photo_freshness(d, project, settings) uses resolve = (effective model, rec.profile from keyframes/index.json, else the Settings photo_gpu bucket) with write_cache=False. It returns per id: fresh | stale | missing | invalid | profile_missing, plus profile_differs ('farklı GPU profili', not stale).\n\nUsed by:\n- summary (server.py:213; per-photo states, so it no longer flips valid=false at 226);\n- detail (360);\n- the retouch checks (952, 1109);\n- _sync_photo_fresh (1025-1041, via B30);\n- photos_pending (1487);\n- the photo runner (orchestrator.py:404-405), which picks ids with photo_freshness and then plans under the run bucket with force and write_cache=True.\n\nThe drafts call (1309) is unchanged.\n\nTests:\n- L4 distilled-int8 records read fresh while Settings says A100;\n- a partial run of a chained child stamps the full-plan digest;\n- an unknown profile reads profile_missing without raising;\n- freshness writes nothing under 05_outputs/.cache.",
+    "files": [
+     "src/studio/photo.py",
+     "src/studio/server.py",
+     "src/studio/orchestrator.py",
+     "tests/test_server.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B2",
+    "change": "Run plan, what-if and approval contract.\n\nPlanning:\n- Extract the stage gates from _run_pipeline (server.py:1525-1607) into run_plan.py as pure planning, using make_plan(write_cache=False).\n\nPOST /api/run-plan:\n- Inputs: stages, only_by_stage, force_items, gpus, draft, seeds, wait_capacity_min, kind (including 'resume').\n- Optional overlay {project_patch, items, settings} for what-if. It is applied in memory to the raw project.json, validated with Project.model_validate and never written.\n- Returns:\n  - plan_id and expiry;\n  - per stage and project: items with reason, thumb, changed_by_claude, profile_differs and dependency edges;\n  - the photo session order (B17);\n  - skipped counts, and gpu_options filtered by VRAM;\n  - an estimate or null, and the session count;\n  - balance with fetched_at, and the cap prefill from max_cu_per_job;\n  - warnings;\n  - item_rev for every planned item, take_sha for every planned photo and shot, and settings_rev.\n- For kind 'resume' it returns the session GPU, elapsed time and burn rate.\n\nGate:\n- JobManager.submit (jobs.py:71) gains require_plan (constructor flag, default False). When it is on, the kinds {render, photo, generate, pipeline, media, cloud, resume} need a valid unexpired plan_id (428 otherwise).\n- Confirm returns 409 only when a planned item_rev or settings_rev changed.\n- The job stores the approved {stage:{project:{id:{spec_hash, take_sha}}}}. Per stage, the spec hash covers: photos = item JSON + effective photo model + width/height + components; shots = item JSON + video model + width/height/fps + defaults; media = post/edit/composite.\n- Runners re-plan per stage and run only approved ids whose spec hash and take_sha are unchanged. Others are recorded as skipped_after_approval ('onaydan sonra kaldırıldı/değişti').\n- While a stage runs, the runner holds an flock on <project>/.studio.run, which lists the approved ids plus their chain dependents (used by B30, B14 and B37).\n\nr_batch_patch gets dry_run=true (no save; the patched raw goes to what-if). The flag turns on in serve() in C3. The client gains api.runPlan.",
+    "files": [
+     "src/studio/run_plan.py (new)",
+     "src/studio/server.py",
+     "src/studio/orchestrator.py",
+     "src/studio/render.py",
+     "src/studio/photo.py",
+     "src/studio/bundle.py",
+     "src/studio/jobs.py",
+     "ui/src/api.ts",
+     "tests/test_run_plan.py (new)"
+    ],
+    "size": "L"
+   },
+   {
+    "id": "B3",
+    "change": "Estimates for the photo, render and media stages.\n- Photo: measured seconds in keyframes/index.json per adapter, profile, megapixels and GPU.\n- Render: .render_index seconds.\n- Media: measured per-task seconds from runs.jsonl media entries (colab_media.py:575, 593, 639). Otherwise new MEDIA_S table constants in estimate.py (qc, composite and lanczos per shot; seedvr2 per model 3b_fp8/7b_fp8, colab_media.py:341-344), with rate_for('T4') (colab_media.py:455).\n\nAll stages add the session overhead (estimate.py:14-17) multiplied by the session count: the seed sweeps and, for photos, the number of model groups from B17. Each returns basis 'measured' or 'table', and null only when no basis exists.\n\nRemove the photo-only early return in detail() (server.py:274-282).",
+    "files": [
+     "src/studio/estimate.py",
+     "src/studio/run_plan.py",
+     "src/studio/server.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B4",
+    "change": "Pipeline and batch scope.\n- _run_pipeline, r_job_start and r_batch accept stages[], only_by_stage{project:{stage:[ids]}} and per-stage gpus{render, photo, video, media}. This replaces the forced only=None and gpu=None (server.py:1564/1569/1575/1593) and the hardcoded r_batch params (server.py:1919).\n- wait_capacity_min is passed to every stage.\n- In batches, a failed project no longer stops later stages for the healthy projects.",
+    "files": [
+     "src/studio/server.py",
+     "src/studio/colab_media.py",
+     "ui/src/api.ts"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B5",
+    "change": "Stage results on every exit path, persisted per stage.\n\nEach result.stage_results[] entry is {stage, project, state: done|failed|skipped|not_run|skipped_after_approval, cu_spent, seconds, gpu, done[], failed[], skipped[], error_code, error}.\n\n- run_stage (server.py:1551-1560), and the cancel and exception paths, call on_status({'stage_result': {...}}).\n- JobManager.on_status (jobs.py:162-172) pops 'stage_result' BEFORE it assigns job['status']. It appends the entry to job['result'].setdefault('stage_results', []) under the lock and calls _save. A message carrying only stage_result does not touch job['status'].\n- The final job.update (jobs.py:179-191) merges stage_results instead of replacing them.\n- _load keeps the entries for interrupted jobs (jobs.py:50-54).\n- Each entry is also written to runs.jsonl (stats.py).\n\nTest: the status phase survives a stage_result message.",
+    "files": [
+     "src/studio/server.py",
+     "src/studio/jobs.py",
+     "src/studio/stats.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B6",
+    "change": "Media idempotency and kurgu defaults.\n- Add a media digest per shot and per project: the input clip sha plus the composite, post and edit spec. has_auto_post_stages (colab_media.py:132-140) and the plan then skip fresh media work.\n- edit_project defaults to the saved project.edit (edit.py:72-73).",
+    "files": [
+     "src/studio/colab_media.py",
+     "src/studio/edit.py",
+     "src/studio/run_plan.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B7",
+    "change": "Per-run CU cap across all stages, reusing the existing max_cu_per_job setting (settings.py:25, 151). No new key is added.\n- Today the setting is a per-session budget (server.py:1346, 1384; orchestrator.py:432, 459-463), and render and media have no cap.\n- The job carries max_cu (the dialog value, prefilled from max_cu_per_job; 0 = sınır yok).\n- One shared budget, measured by the existing balance polling (orchestrator.py:593-599, 708), spans the render, photo, video and media stages.\n- A stage is not started when the remaining budget is below its estimate. The open session closes when usage reaches the cap.\n- The Ayarlar label becomes 'Koşu başına CU sınırı (tüm aşamalar)'.",
+    "files": [
+     "src/studio/orchestrator.py",
+     "src/studio/render.py",
+     "src/studio/colab_media.py",
+     "src/studio/server.py",
+     "src/studio/settings.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B8",
+    "change": "Server-side duplicate guard. JobManager.submit (jobs.py:71-87) rejects a new CU job whose project, stage and item scope overlaps a queued or running job, and returns 409 with that job id. It also accepts a client_token idempotency key.",
+    "files": [
+     "src/studio/jobs.py",
+     "src/studio/server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B9",
+    "change": "Allow draft and seeds for kind 'photo' in r_job_start; server.py:1896-1899 returns 400 today. Photo drafts use photo_draft_gpu.",
+    "files": [
+     "src/studio/server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B10",
+    "change": "Per-item CRUD over HTTP.\n\nRoutes:\n- POST /api/projects/{name}/photos|shots|renders: server-allocated ids; accepts a template (shots: catalog shot_templates) or a source.\n- PATCH /photos/{id}, /shots/{id}, /renders/{id}: wraps update_photo, update_shot (server.py:812) and update_render. This covers composite, lock/restore mask sources, overlays and seed. A photo PATCH calls B36 prune_deliverables.\n- DELETE on the same paths: wraps remove_photo (894), remove_shot (833) and remove_render (864). It returns the dependents (inputs[].photo/.render, shot frames, chained_from, layout/refs/lock, extend chains) and refuses with 409 unless cascade='detach'. The optional outputs='trash' uses B14.\n- PATCH /api/projects/{name}/settings: models, role, notes, components, defaults, delivery, auto_qc, post and edit, with dry_run that returns the B2 what-if delta.\n\nRunning-job rule (new code):\n- Spec-only edits and removals are always allowed, over HTTP and MCP. B2 binding skips changed or removed ids.\n- outputs='trash' is refused when the item is listed in a held .studio.run lock, or when a queued in-process job's approved set contains it.",
+    "files": [
+     "src/studio/server.py",
+     "tests/test_server.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B11",
+    "change": "Per-item revisions and cross-process locking.\n\nRevisions:\n- ProjectDetail carries rev (project.json sha) plus item_rev per photo, shot and render, plus settings_rev.\n- PATCH accepts the matching rev and returns 409 with the current item on mismatch. Changes to other items never conflict.\n\nLocking: spec_store.project_lock(pdir) takes fcntl.flock(LOCK_EX) on a sidecar <project>/.studio.lock. A lock on project.json itself would not work, because tmp.replace swaps the inode (server.py:770). The lock is held across read, validate, backup and replace in write_spec, and around feedback._save (feedback.py:37-42).\n\nIndex writes: save_index (orchestrator.py:223-228; render.py:224) is replaced by update_index(pdir, out_dir, {id: rec | None}). It re-reads the index under the lock, merges only the given records and replaces the file. All callers move to it: orchestrator.py:779, 887; render.py:300; cloud_api.py:956, 996; server.py:1038; plus B30 and B14.\n\nTests (two processes):\n- MCP set_photo interleaved with an HTTP PATCH; both changes survive;\n- a runner update_index interleaved with use_take; both records survive.",
+    "files": [
+     "src/studio/spec_store.py (new)",
+     "src/studio/server.py",
+     "src/studio/mcp_server.py",
+     "src/studio/orchestrator.py",
+     "src/studio/render.py",
+     "src/studio/cloud_api.py",
+     "src/studio/feedback.py",
+     "tests/test_spec_lock.py (new)"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B12",
+    "change": "Single spec writer and change journal.\n\nAdd Workspace.write_spec(name, mutate, source, tool, reason). Under the B11 lock it:\n- validates;\n- writes a backup named by change id (millisecond time plus sequence; replaces server.py:767);\n- appends to 05_outputs/logs/changes.jsonl: id, ts, type (spec | take_switch | file_trash | file_replace), source, tool, reason, items added/changed/removed with before and after per item, and rev_before/rev_after.\n\nWorkspace.save (server.py:750-771) becomes a wrapper. Also route these direct writers through it:\n- server.py:583, 675, 797 (Workspace.create);\n- server.py:2475 (r_scene_delete, journaled as type spec with the recipe as the removed item);\n- server.py:2541 (the video-pack renders writer);\n- mcp_server.py:420, 464;\n- history.py:190, 273, 512;\n- scene_builder.py:854;\n- miniapps.py:448;\n- staging.py:474;\n- local_blender.py:191, 361;\n- overlay_gen.py:287;\n- clip_chain.py:132;\n- soul_id.py:179, 223;\n- colab_media.py:669;\n- adapters/qwen_edit/__init__.py:305;\n- adapters/infinitetalk/__init__.py:148;\n- cloud_api.py:1064;\n- click_to_ad.py:766;\n- product_catalog.py:357;\n- cli.py:84.\n\nThe MCP server passes source='claude', and its write tools gain an optional reason. Add a workspace-level journal for library writes (library.py:329, 339, 824). Add a test that fails on any direct PROJECT_FILE write outside spec_store.",
+    "files": [
+     "src/studio/spec_store.py (new)",
+     "src/studio/server.py",
+     "src/studio/mcp_server.py",
+     "src/studio/history.py",
+     "src/studio/scene_builder.py",
+     "src/studio/miniapps.py",
+     "src/studio/staging.py",
+     "src/studio/local_blender.py",
+     "src/studio/overlay_gen.py",
+     "src/studio/clip_chain.py",
+     "src/studio/soul_id.py",
+     "src/studio/colab_media.py",
+     "src/studio/adapters/qwen_edit/__init__.py",
+     "src/studio/adapters/infinitetalk/__init__.py",
+     "src/studio/cloud_api.py",
+     "src/studio/click_to_ad.py",
+     "src/studio/product_catalog.py",
+     "src/studio/cli.py",
+     "src/studio/library.py",
+     "tests/test_spec_writers.py (new)"
+    ],
+    "size": "L"
+   },
+   {
+    "id": "B13",
+    "change": "Review state, diffs and per-item undo.\n- GET /api/projects/{name}/changes?since=reviewed returns journal rows plus field-level diffs.\n- POST /changes/review {change_id}.\n- POST /changes/{id}/revert {items?} applies the inverse with an item_rev check, through write_spec. A take_switch row maps to B30 use_take(from_take). A file_trash or file_replace row maps to a B14 restore.\n- POST .../review/items: per-item spec decisions and output approvals by sha.\n- review_state.json holds the reviewed change id, decisions, ran_unreviewed runs and output approvals.\n- ProjectSummary gains unreviewed_changes and last_change. B31 revs carries unreviewed_changes. PhotoView and ShotView gain is_new and review_state.\n- The same state is in MCP get_project. Add the MCP tool mark_ready_for_review(project, summary). Update SKILL.md.",
+    "files": [
+     "src/studio/changes.py (new)",
+     "src/studio/server.py",
+     "src/studio/mcp_server.py",
+     "src/studio/claude/SKILL.md"
+    ],
+    "size": "L"
+   },
+   {
+    "id": "B14",
+    "change": "Trash, file removal and cleanup. B36 ships a minimal trash.move(pdir, paths, change_id) helper in C4; this change builds on it.\n\nItem delete: outputs='trash' moves the item's keyframes, gorseller, renders, history and drafts into 05_outputs/_trash/<change_id>/, calls prune_deliverables and update_index(id: None).\n\nNew routes:\n- DELETE /api/projects/{name}/assets/{kind}/{file}: returns the referencing items and moves the file to _trash.\n- POST /files/trash {paths[]}. Paths are allow-listed to:\n  - 04_assets/keyframes/_old;\n  - photo_history and render history run dirs;\n  - 05_outputs/drafts;\n  - staging cutouts;\n  - 05_outputs/print_ready;\n  - box-label outputs;\n  - final edits;\n  - the Etsy pack dir.\n  It refuses an active take, and any file of an item listed in a held .studio.run lock or in a queued job's approved set.\n- GET /cleanup-candidates: non-active history runs, _old keyframes, drafts, and unreferenced cutouts and renders, with sizes.\n- GET /trash, POST /trash/{id}/restore, and DELETE /trash (permanent; returns the freed size).\n\nadd_asset (server.py:1195-1219) moves an overwritten file into _trash and journals it as file_replace. All moves are journaled as file_trash.",
+    "files": [
+     "src/studio/trash.py",
+     "src/studio/server.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B15",
+    "change": "Project archive and permanent delete.\n- POST /api/projects/{name}/archive moves the project to <workspace>/_archive.\n- POST /api/archive/{name}/restore.\n- DELETE /api/archive/{name} requires confirm_name and removes the folder.\n- Archive and delete refuse while a queued or running job includes the project, or any .studio.run lock is held in it.\n- GET /api/projects and /api/projects/revs exclude archived projects unless archived=1.",
+    "files": [
+     "src/studio/server.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B16",
+    "change": "Photo model separate from the video model, with the existing encoding kept. model in PHOTO_ADAPTERS still means photo-only (lint.py:89-91), so no creator changes shape and no migration is needed.\n\n- Add Project.photo_model (Optional). Invariant: it is set only when model is a video adapter. A Project model_validator(mode='before') drops photo_model when model is in PHOTO_ADAPTERS.\n- photo_adapter (photo.py:154-156) reads photo_model, else model if it is a photo adapter, else DEFAULT_MODEL.\n- POST /api/projects/{name}/video/enable {model, dry_run} sets model=<video> and photo_model=<current photo adapter>. It validates width and height against the video adapter, returns the nearest valid size plus the B2 what-if delta, and returns 409 when the change alters a hash in a queued or running approved set.\n- POST /video/disable sets model=photo_model and removes photo_model, with the same guard.\n- batchPatch (server.py:1958-1960) and the MCP update tools accept photo_model.\n- qwen create_edit_variants switch_to_qwen (adapters/qwen_edit/__init__.py:272-273) sets photo_model on a video project, else model. The UI never sends it.\n- sceneApply (scene_builder.py:683-698; api.ts:772 default flipped to false) and the miniapps shot recipes (miniapps.py:325-371) never force the project model; they use enable-video.\n- Update SKILL.md.\n\nTest: the outputs of product_catalog (309), soul_id (170), Workspace.create (784-799), MCP create_project and qwen variants all satisfy the invariant.",
+    "files": [
+     "src/studio/project.py",
+     "src/studio/photo.py",
+     "src/studio/server.py",
+     "src/studio/scene_builder.py",
+     "src/studio/miniapps.py",
+     "src/studio/mcp_server.py",
+     "src/studio/adapters/qwen_edit/__init__.py",
+     "src/studio/claude/SKILL.md",
+     "ui/src/api.ts",
+     "tests/test_server.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B17",
+    "change": "Per-photo model for Qwen variants.\n- Add an optional Photo.model field; Photo uses extra='forbid' (project.py:307).\n- The effective model is photo.model or photo_adapter(project), and it feeds the B1 resolver.\n- The photo stage groups photos by effective model, one session per group. Sessions are ordered topologically over cross-group chain edges (a Qwen child of a FLUX photo runs after the FLUX session). A cross-group cycle is a plan error, 'modeller arası döngü'.\n- run-plan reports the session count and order.\n- create_edit_variants (adapters/qwen_edit/__init__.py:250-306) sets model 'qwen_edit' per variant, writes through write_spec and returns the created ids.\n\nTest: a FLUX parent, a Qwen child and a mixed-profile chain read fresh after a simulated run, in the right session order.",
+    "files": [
+     "src/studio/project.py",
+     "src/studio/photo.py",
+     "src/studio/orchestrator.py",
+     "src/studio/run_plan.py",
+     "src/studio/adapters/qwen_edit/__init__.py",
+     "tests/test_run_plan.py"
+    ],
+    "size": "L"
+   },
+   {
+    "id": "B18",
+    "change": "Project role, migration and library sync candidates.\n- Persist role 'product'|'library_source', allowed in update_project and the settings PATCH. Expose it in ProjectSummary as role; do not reuse purpose (server.py:198).\n- Add GET /api/library/sync-candidates.\n- One-time idempotent migration: role=library_source where sync-candidates point at the project, otherwise product. It sets role_auto=true, which the UI shows once as 'Rol otomatik atandı · kontrol et'.",
+    "files": [
+     "src/studio/server.py",
+     "src/studio/library.py",
+     "src/studio/mcp_server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B19",
+    "change": "Etsy delivery choices.\n- project.delivery {order[], exclude[], video_file} is validated on save.\n- export_etsy_pack calls prune_deliverables (B36) first, honours delivery, and offers a dry-run file list.\n- The directory-sweep fallback (etsy_export.py:124-126) excludes _trash and _old.\n- manifest.json (etsy_export.py:212-219) gains source_sha256 per entry. Detail reports changed_since_pack.",
+    "files": [
+     "src/studio/etsy_export.py",
+     "src/studio/server.py",
+     "src/studio/project.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B20",
+    "change": "Notes and the Claude review job for any item.\n- r_note_add (server.py:2184-2189) pins the photo or render sha.\n- Notes gain target_kind; shot stays as an alias.\n- Add feedback.remove and DELETE /api/projects/{name}/notes/{id}, under the B11 lock and journaled.\n- REVIEW_TOOLS (claude_link.py:19) gains set_photo, set_render and the remove_* tools.\n- review_prompt (claude_link.py:41) becomes item-neutral.\n- The review job stays on the serial queue. Its response carries queued_behind.",
+    "files": [
+     "src/studio/server.py",
+     "src/studio/feedback.py",
+     "src/studio/claude_link.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B21",
+    "change": "Running-job awareness. ProjectDetail includes running_job {id, stage, approved item ids}. PATCH and DELETE responses during a run carry not_in_run=true for items outside the approved set or changed after approval.",
+    "files": [
+     "src/studio/server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B22",
+    "change": "Honest spend ledger.\n- runs.jsonl records cu_spent per stage, including cancelled and interrupted runs.\n- When that value is missing it falls back to the balance difference.\n- stats totals return an incomplete flag, shown as 'en az'. Today stats.py:85 treats None as 0.",
+    "files": [
+     "src/studio/stats.py",
+     "src/studio/server.py",
+     "src/studio/orchestrator.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B23",
+    "change": "Exclude hidden-feature items from Colab plans. run-plan reports these as skipped with reason hidden_feature, and they are never bundled:\n- shots with cloud_engine (project.py:149);\n- photos with cloud_engine (project.py:323) that have no byok output;\n- talking-avatar shots;\n- voiceover items.\n\nExisting byok outputs (orchestrator.py:240) remain normal takes.",
+    "files": [
+     "src/studio/run_plan.py",
+     "src/studio/orchestrator.py",
+     "src/studio/bundle.py",
+     "src/studio/photo.py"
+    ],
+    "size": "S",
+    "revision_2026_11_30": "User reversed decision 5 for audio: voiceover items are no longer hidden and must be bundled/used by the local edit (C13a). Talking-avatar shots stay skipped with reason hidden_feature until C13c opens them. cloud_engine items stay hidden. See docs/redesign/c13-ses-ve-sosyal.md."
+   },
+   {
+    "id": "B24",
+    "change": "Split job persistence from the Scheduler loop. App(..., scheduler=bool) (server.py:1709, 1727-1732) becomes persist_jobs and start_scheduler. serve() (server.py:3759) passes persist_jobs=True and start_scheduler=False. The schedule routes stay, hidden. A test asserts that serve mode writes jobs.json and starts no schedule thread.",
+    "files": [
+     "src/studio/server.py",
+     "tests/test_server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B25",
+    "change": "Read-only history spec route: GET /api/projects/{name}/photos/{id}/history/{run}/spec, and the same for shots. History rows today expose only prompt[:240] (history.py:447-468).",
+    "files": [
+     "src/studio/history.py",
+     "src/studio/server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B26",
+    "change": "GET /api/projects/{name}/check exposes Workspace.check_ready (server.py:680), which is MCP-only today.",
+    "files": [
+     "src/studio/server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B27",
+    "change": "Local media stage inside the pipeline: 'Yerelde (0 CU)' runs composite, QC, Lanczos post and kurgu locally after the video stage. It records a stage_results entry with cu_spent 0.",
+    "files": [
+     "src/studio/server.py",
+     "src/studio/colab_media.py",
+     "src/studio/edit.py",
+     "src/studio/video_composite.py",
+     "src/studio/qc_check.py",
+     "src/studio/video_post.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B28",
+    "change": "Plain no_capacity messages. Drop the CLI '--gpu' advice. State per stage what was spent and delivered. Never write 'harcama yok' after paid stages.",
+    "files": [
+     "src/studio/orchestrator.py",
+     "src/studio/colab/driver.py",
+     "src/studio/server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B29",
+    "change": "Session and doctor freshness: fetched_at, idle_since and kept_until (keep_session_min, HANDOFF_S, _keep_decider at server.py:1390). Sessions that match no job are flagged.",
+    "files": [
+     "src/studio/orchestrator.py",
+     "src/studio/server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B30",
+    "change": "One take-switch helper: Workspace.use_take(name, kind, item_id, source {path | run_id}, with_settings=False).\n\nAll of these delegate to it:\n- select_photo_version (server.py:1074-1125);\n- restore_photo_history_version (history.py:474-515) and its route;\n- restore_history_version for shots (history.py:151-192);\n- MCP restore_history (mcp_server.py:572-576).\n\nGuard: it refuses with 'Süren koşu bu öğeyi üretiyor · koşu bitince seçin' when the item, or any item that chains from it, is listed in a held <project>/.studio.run lock (any process). Over HTTP it also refuses when a queued in-process job's approved set contains it. B2 take_sha binding covers MCP switches while a job is queued.\n\nPhotos. Under the B11 lock it:\n- records retouch history as today (server.py:1093-1102);\n- archives the active keyframe with _archive_active_keyframe (server.py:1007) as from_take;\n- copies the source;\n- with with_settings, restores photo_spec through write_spec;\n- calls update_index with file, sha256, bytes, profile, gpu and run_id from the take manifest, and the digest from B1 freshness under that profile (the full-project chained digest);\n- sets rec.take_override={run_id, take_digest} only when the manifest digest differs from the current spec digest and with_settings is false;\n- runs prune_deliverables and finish_photos(force=True) (photo.py:646);\n- journals take_switch {kind, item, from_take, to_take};\n- returns {detail, from_take}.\n\ntake_override lifecycle: it is deleted by any generation-run update_index (full new record), by use_take with with_settings=true, and by use_take whose manifest digest equals the spec digest.\n\nShots: archive the active <id>.mp4 into renders/_old, update_index the sha and bytes, and journal take_switch. Composite and post rely on the B6 media digest to read stale.\n\nTests:\n- a chained photo stays fresh after the switch;\n- gorseller is rebuilt;\n- the inverse restores the previous take;\n- the switch is refused while the run lock lists the item;\n- take_override clears after a generation.",
+    "files": [
+     "src/studio/server.py",
+     "src/studio/history.py",
+     "src/studio/photo.py",
+     "src/studio/mcp_server.py",
+     "tests/test_server.py"
+    ],
+    "size": "M"
+   },
+   {
+    "id": "B31",
+    "change": "Cheap change poll: GET /api/projects/revs returns {name: {rev, mtime, index_mtime, assets_mtime, notes_mtime, unreviewed_changes?, last_change_at?}}.\n\nThe values come from:\n- stat plus sha of project.json;\n- the keyframes and render index mtimes;\n- the max mtime over the ASSET_KINDS input dirs (server.py:233-240), which catches MCP add_asset;\n- 05_outputs/feedback_notes.json (feedback.py:18);\n- the tail of changes.jsonl.\n\nIt does no planning. unreviewed_changes appears once B13 ships.",
+    "files": [
+     "src/studio/server.py",
+     "tests/test_server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B32",
+    "change": "Structured capacity-wait status.\n- emit (orchestrator.py:500-502) gains **extra.\n- open_session (orchestrator.py:312-333) passes {waited_s, limit_s, gpu, attempt} with the phases 'waiting_capacity' and 'session'. These pass through jobs.py:164.\n- DEFAULTS wait_capacity_min (settings.py:17) becomes 15 for new installs; saved values are untouched.",
+    "files": [
+     "src/studio/orchestrator.py",
+     "src/studio/settings.py",
+     "tests/test_driver.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B33",
+    "change": "Quit guard. Native notifications are cut.\n\nEngine:\n- POST /api/ui/dirty {count}.\n- GET /api/quit-check returns {busy, running {project, stage, cu_spent}, queued, ui_dirty}.\n\nmain.rs:\n- Handle WindowEvent::CloseRequested (api.prevent_close()) and RunEvent::ExitRequested (api.prevent_exit()); today only RunEvent::Exit is handled (main.rs:412).\n- An AtomicBool 'quitting' skips the guard on re-entry.\n- quit-check runs on a std::thread, using the raw-TCP plus X-Studio-Token pattern (main.rs:233-239) with a 1 s connect timeout and 2 s read and write timeouts.\n- When something is pending, show a non-blocking tauri-plugin-dialog MessageDialogBuilder::show(callback); the main thread never blocks. On yes: set quitting, stop_engine, then app_handle.exit(0).\n- When the check fails or times out, quit without the confirm.\n\nIn Chrome, beforeunload protects dirty drafts.",
+    "files": [
+     "src/studio/server.py",
+     "ui/src-tauri/src/main.rs",
+     "ui/src-tauri/Cargo.toml"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B34",
+    "change": "Staging preview. r_staging_apply (server.py:2915) accepts preview=true. stage_product_2d (staging.py:304) then writes layout, mask and shadow to 05_outputs/.cache/staging_preview/ and returns their URLs without writing project.json.",
+    "files": [
+     "src/studio/staging.py",
+     "src/studio/server.py",
+     "ui/src/api.ts"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B35",
+    "change": "Workspace hygiene.\n- GET /api/workspace/strays lists root dirs that are not projects, _library or _archive, with file counts.\n- POST /api/workspace/strays/remove {names[]} removes only directories that contain zero files.",
+    "files": [
+     "src/studio/server.py",
+     "tests/test_server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B36",
+    "change": "Deliverable pruning. Add trash.move(pdir, rel_paths, change_id), which moves files into 05_outputs/_trash/<change_id>/ and journals them as file_trash, and photo.prune_deliverables(pdir, project).\n\nprune_deliverables acts on every photo where deliverable_needed(ph) is false (photo.py:646-647), and on any gorseller/<id>.jpg whose id is no longer in project.photos. It moves 05_outputs/gorseller/<id>.jpg to trash.\n\nIt is called by:\n- finish_photos (first);\n- the B10 photo PATCH;\n- B30;\n- B14 item delete;\n- export_etsy_pack, before it collects files (etsy_export.py:118-123 prefers the JPG).\n\nTest: remove the last overlay, export, and check that the pack uses keyframes/<id>.png and the JPG is in _trash.",
+    "files": [
+     "src/studio/trash.py (new)",
+     "src/studio/photo.py",
+     "src/studio/etsy_export.py",
+     "src/studio/server.py",
+     "tests/test_server.py"
+    ],
+    "size": "S"
+   },
+   {
+    "id": "B37",
+    "change": "Scene removal (decision 3).\n\n(a) Scene Builder recipes (raw['scenes']): r_scene_delete (server.py:2466-2476) goes through write_spec and is journaled as spec.\n\n(b) .blend files: DELETE /api/projects/{name}/blend/{stem} (file at 04_assets/blender_scenes/<stem>.blend, project.py:20). It returns dependents: renders with r.scene == stem (render.py:179-185), plus the B10 dependents of those renders (photos and shots that use their passes). It refuses with 409 unless cascade='remove_renders', which removes those render specs through write_spec. It moves the .blend, and with outputs='trash' the render outputs, through trash.move. Each step is journaled. It is refused while a held .studio.run lock lists any of those renders.",
+    "files": [
+     "src/studio/server.py",
+     "src/studio/trash.py",
+     "tests/test_server.py"
+    ],
+    "size": "S"
+   }
+  ],
+  "screens_changed": [
+   {
+    "name": "Çalıştırma Onayı (dialog) — merged run_approval text (replaces all earlier versions; mockups copy only this)",
+    "change": "Source and enforcement:\n- Every row comes from B2 run-plan. Confirm sends plan_id.\n- JobManager.submit gates exactly {render, photo, generate, pipeline, media, cloud, resume}. 'review' is ungated.\n- 409 only when a planned item_rev or settings_rev changed. Other changes show 'Plan dışı değişiklik var' without a reload.\n\nItem rows:\n- Reasons: 'Yeni', 'Ayar değişti', 'Girdi değişti', 'Çıktı yok', 'Zorla yeniden üret'.\n- Markers, which are NOT reasons: 'farklı GPU profili' and 'profil bulunamadı'. 'farklı GPU profili' photos are not in the run unless 'Bu GPU ile yeniden üret' is ticked under Gelişmiş. A 'profil bulunamadı' photo is listed as 'Çıktı yok' style pending.\n- 'Rötuş sırada' for a pending retouch.\n- Photo sessions are listed in order, e.g. '1. FLUX 3 Klein · 2. Qwen-Image-Edit'.\n\nGPU select: changing the GPU re-plans. A photo-GPU change shows 'Bu GPU farklı ağırlık profili kullanır · hazır fotoğraflar yeniden üretilmez'.\n\nMaliyet ve sınır:\n- Each stage shows its estimate with basis 'Ölçülen' or 'Model tablosu'.\n- 'tahmin yok' appears only for a stage with a null basis, and then a CU limit is required before Onayla enables.\n- 'Koşu başına CU sınırı' prefills from max_cu_per_job; 0 shows 'Sınır yok'.\n\n'GPU bulunamazsa bekle': prefilled with max(ayar, 15 dk) for multi-stage runs and resume, and with the setting value for single items. 'Hemen dur' is one click.\n\nResume ('Kalan aşamalardan devam et…') is a fresh, prefilled one-click confirm. Completed stages are locked, and it shows the session GPU, elapsed time and burn rate.\n\nVazgeç, Esc and plain Enter never submit. The repository check is tools/check_run_gate.sh (grep for 'api.start(', 'api.batch(' and 'api.resumeSession(' outside RunApprovalDialog.tsx)."
+   },
+   {
+    "name": "Uygulama kabuğu ve Üst çubuk",
+    "change": "İşler chip:\n- 'GPU bekleniyor {waited}/{limit} dk · CU harcanmıyor';\n- PHASE_LABEL adds 'session': 'Colab oturumu açılıyor' and 'waiting_capacity': 'GPU bekleniyor';\n- the status phase is no longer blanked by stage results.\n\nFailures use the persistent banner and a '(!)' title prefix.\n\nQuit:\n- Tauri shows a non-blocking confirm, 'Çalışan koşu durdurulur · ~0,24 CU harcandı · tamamlanan çıktılar korunur · kaydedilmemiş 2 değişiklik kaybolur', with 'Çık' and 'Vazgeç'. With no response from the engine it quits directly.\n- Chrome uses beforeunload.\n\nThe store polls revs every 10 s and also refetches on asset and note mtime changes. ⌘Z and ⌘S stay native inside inputs."
+   },
+   {
+    "name": "Öğe tuvali ve Sürümler (merkez, tek öğe seçiliyken)",
+    "change": "'Bunu kullan' calls B30 use_take for all take sources. During a run that produces the item or a chain child, the button is disabled with the copy 'Süren koşu bu öğeyi üretiyor · koşu bitince seçin'.\n\nDifferent settings offer 'Ayarlarıyla birlikte kullan' and 'Yalnız görseli kullan'. The impact line names the dependents. The toast 'Geri al' calls use_take(from_take).\n\nActions:\n- 'Sürümü kaldır…' on non-active tiles (C10);\n- 'Yeni seed ile tekrar…' (seed PATCH, photos and shots);\n- 'Bu sürümün ayarlarıyla yeni seed'.\n\nStatus:\n- 'Seçili sürüm farklı ayarlarla üretildi' while take_override exists; it clears after a new generation or 'Ayarlarıyla birlikte kullan'.\n- A photo marker shows 'farklı GPU profili' or 'profil bulunamadı'."
+   },
+   {
+    "name": "İnceleyici (sağ)",
+    "change": "Shot > Gelişmiş has 'Kompozit kaynakları' ('Ana görüntü', 'Maske', 'Gölge', the sliders and 'Kompoziti kaldır'). The 'Kilitli bölgeler' and 'Geri oturtma' editors use the same pass picker.\n\nPhoto > 'Kaplamalar':\n- 'Kaldır' on the last overlay notes 'Teslim görseli kaldırılır · paket ana kareyi kullanır' (B36);\n- 'Yeniden oluştur…'.\n\n'Yönetmen ön ayarı' writes into the draft and shows a diff. For a Qwen photo, the header shows the effective model, 'Model: Qwen-Image-Edit · Deneysel'. Sections are named 'Temel' and 'Gelişmiş'."
+   },
+   {
+    "name": "3D & Render aşaması (merkez, 3D grubu seçiliyken)",
+    "change": "The pass matrix uses Turkish labels ('Ana görüntü', 'Gri kutu', 'Derinlik', 'Maske', 'Gölge') with the id in mono.\n\nNew row actions:\n- 'Sahneyi kaldır…' on .blend rows (B37b). The dialog lists the dependent renders and the photos and shots that use their passes, and offers 'Render'ları da kaldır' and 'Çıktıları da çöpe taşı'. It is disabled during a run that uses them, with the copy 'Süren koşu bu sahneyi kullanıyor'.\n- 'Tarifi kaldır…' on Scene Builder recipes (B37a), with 'Geri al' through the journal."
+   },
+   {
+    "name": "Teslim aşaması (merkez, Teslim seçiliyken)",
+    "change": "Result rows get 'Kaldır…' (B14). 'Son paket · 2 öğe sonradan değişti' comes from source_sha256. The pack row notes 'Kaplaması kaldırılan fotoğraflar ana kareyle paketlenir' when B36 pruned a JPG. Composite status is shown per shot."
+   },
+   {
+    "name": "Kaldır, Kaldırılanlar, Değişiklik geçmişi, Arşiv",
+    "change": "'Temizlik' lists the cleanup candidates with 'Çöpe taşı'.\n\nKaldırılanlar shows pruned teslim görselleri, removed scenes and removed .blend files, each with 'Geri yükle'.\n\nSpec-only removal is always allowed. 'Çıktıları da çöpe taşı' is disabled while the item is in a running or queued approved set. Notes get 'Notu sil'."
+   },
+   {
+    "name": "Ayarlar",
+    "change": "'Koşu başına CU sınırı (tüm aşamalar)' edits max_cu_per_job; there is no new key.\n\nSistem lists 'Boş klasörler (eski kütüphane düzeni)'. Hesaplar uses colabLoginCode.\n\nA 'Fotoğraf GPU' change shows the what-if line 'n fotoğraf farklı GPU profiliyle işaretlenir · yeniden üretilmez'. 'GPU bulunamazsa' notes that new installs start at 15 dk."
+   },
+   {
+    "name": "Video ekle ve Videoyu kaldır (dialog)",
+    "change": "'Video ekle' keeps the current photo model (stored as photo_model). 'Videoyu kaldır' returns the project to photo-only with that model. Both are allowed during runs. They refuse only when the dry_run alters the approved set: 'Süren koşudaki 3 öğeyi etkiler · koşu bitince deneyin'."
+   },
+   {
+    "name": "Varyant üret (Qwen, dialog)",
+    "change": "Labelled 'Deneysel'. It states 'Proje modeli değişmez · Qwen varyantları ayrı oturumda, FLUX fotoğraflarından sonra üretilir'. The result lists the created ids."
+   }
+  ],
+  "implementation_order": [
+   {
+    "step": "C0 Backend: truthful photo state (B1)",
+    "delivers": "The per-photo resolver, digests over the full project with chained deps under their own profile, `only` that filters jobs only, write_cache=False, and per-photo invalid/profile_missing states. Freshness is used in summary, detail, the retouch checks, _sync_photo_fresh, photos_pending and the photo runner.",
+    "verify": "0 CU:\n- .venv/bin/pytest -q is green, including the L4-int8-fresh, partial-chain-digest, unknown-profile and no-cache-write tests.\n- Snapshot: `find '/Users/soner/Documents/Colab Video Studio' -newer /tmp/stamp -type f` before and after `studio serve` plus GET /api/projects and the winter_cat detail. It shows no new files, including none under 05_outputs/.cache.\n- winter_cat reads pending_photos 0 in the read-only UI in Chrome, with 0 console or network errors.",
+    "depends_on": []
+   },
+   {
+    "step": "C1 Backend: run plan, what-if, gate code (off), scope, stage results, dedupe, capacity status (B2, B4, B5, B8, B9, B23, B24, B28, B32)",
+    "delivers": "This step delivers:\n- read-only run-plan with plan_id, item_rev, take_sha and the photo session order;\n- the gate in JobManager.submit behind require_plan=False;\n- per-stage scope and GPUs;\n- stage_results through on_status that keep job['status'];\n- the .studio.run lock held by runners;\n- dedupe, photo drafts and hidden-feature skips;\n- persistence split from the scheduler;\n- structured waiting_capacity status.",
+    "verify": "pytest with fake runners covers:\n- binding (an item changed, removed or take-swapped after approval is skipped);\n- item_rev-only 409s;\n- 428 with require_plan=True;\n- stage_results surviving a simulated kill;\n- the status phase surviving a stage_result message;\n- the run lock released when the process exits;\n- serve mode writing jobs.json with no schedule thread.\n\nThen curl run-plan on the real workspace, and find -newer shows no file changes.",
+    "depends_on": [
+     "C0 Backend: truthful photo state (B1)"
+    ]
+   },
+   {
+    "step": "C2 Backend: estimates incl. media, per-run cap via max_cu_per_job, media idempotency, honest ledger (B3, B6, B7, B22)",
+    "delivers": "Photo, render and media estimates with their basis and per-model-group session overhead. One cap across all stages from max_cu_per_job. Fresh media is skipped. Kurgu reads project.edit. The ledger has an incomplete flag.",
+    "verify": "pytest: a fake multi-stage run stops a stage whose estimate exceeds the remaining cap. A read-only run-plan on winter_cat shows a measured photo basis, a non-null media estimate and unchanged media as 'güncel'. settings.json is unchanged (sha before and after).",
+    "depends_on": [
+     "C1 Backend: run plan, what-if, gate code (off), scope, stage results, dedupe, capacity status (B2, B4, B5, B8, B9, B23, B24, B28, B32)"
+    ]
+   },
+   {
+    "step": "C3 UI: store split, Çalıştırma Onayı (merged text) with resume, İşler chip, gate on (B21, B29)",
+    "delivers": "This step delivers:\n- projectStore;\n- the dialog using only the merged run_approval text, replacing all 5 call sites, with tools/check_run_gate.sh;\n- serve() with require_plan=True;\n- the İşler chip states;\n- resume, banners and running_job notices;\n- PHASE_LABEL entries and api.job(id, since).",
+    "verify": "Live in Chrome (0 CU):\n- Open the dialog from every entry point; it matches run-plan.\n- A GPU change re-plans and shows the 'yeniden üretilmez' line.\n- Vazgeç, Esc and Enter never submit, and jobs.json gains no entry.\n- curl without plan_id returns 428.\n- Resume on a synthetic stage_results fixture in a scratch STUDIO_HOME locks the right stages.\n- check_run_gate.sh passes.\n- 0 console or network errors, and screenshots taken.",
+    "depends_on": [
+     "C2 Backend: estimates incl. media, per-run cap via max_cu_per_job, media idempotency, honest ledger (B3, B6, B7, B22)"
+    ]
+   },
+   {
+    "step": "C4 Backend: sidecar lock, update_index, single spec writer, item CRUD, revisions, take switch, deliverable prune, revs poll, history spec, check (B10, B11, B12, B25, B26, B30, B31, B36)",
+    "delivers": "This step delivers:\n- the .studio.lock flock and update_index for all index writers;\n- write_spec with the journal, covering all writers including server.py:797, 2475 and 2541, plus the grep test;\n- item CRUD with dependents, and revisions;\n- the settings PATCH dry_run;\n- use_take with the run-lock guard and the take_override lifecycle;\n- trash.move and prune_deliverables;\n- revs with asset and notes mtimes;\n- the history spec and check routes.",
+    "verify": "pytest covers:\n- the two-process interleave (MCP set_photo plus HTTP PATCH; runner update_index plus use_take), with no lost writes;\n- an MCP write producing a journal row with source 'claude';\n- use_take on a chained photo staying fresh and rebuilding gorseller, and being refused while the run lock lists the item;\n- take_override clearing after a generation;\n- removing the last overlay, then exporting, giving a pack that uses the keyframe;\n- revs changing after add_asset and note_add.\n\nThen curl revs on the real workspace: fast and read-only (find -newer shows nothing).",
+    "depends_on": [
+     "C1 Backend: run plan, what-if, gate code (off), scope, stage results, dedupe, capacity status (B2, B4, B5, B8, B9, B23, B24, B28, B32)"
+    ]
+   },
+   {
+    "step": "C5 UI: Proje Masası and quit guard (B33)",
+    "delivers": "This step delivers:\n- the three-pane desk;\n- per-item save with conflicts;\n- 'Bunu kullan' with its run guard copy and undo;\n- seed PATCH;\n- 'Ayarlarını yükle';\n- Temel/Gelişmiş;\n- composite, lock and restore pickers;\n- the overlay list with the prune note;\n- directorCompose write-back;\n- the revs poll;\n- the non-blocking Tauri quit guard and beforeunload.",
+    "verify": "Live (0 CU) on a scratch 'Çoğalt' copy of winter_cat:\n- A dirty draft survives a navigation.\n- 'Bunu kullan' on an older take keeps 'Hazır', and the gorseller sha changes; 'Geri al' restores it.\n- 'Kaldır' on the last overlay moves the JPG to _trash.\n- An MCP edit to another item causes no conflict.\n- In the built Tauri dev app, quit with a dirty draft shows the confirm without freezing. With the engine killed, the app quits within about 3 s.\n- 0 console or network errors.",
+    "depends_on": [
+     "C3 UI: store split, Çalıştırma Onayı (merged text) with resume, İşler chip, gate on (B21, B29)",
+     "C4 Backend: sidecar lock, update_index, single spec writer, item CRUD, revisions, take switch, deliverable prune, revs poll, history spec, check (B10, B11, B12, B25, B26, B30, B31, B36)"
+    ]
+   },
+   {
+    "step": "C6 Backend+UI: video enable/disable and Qwen variants (B16, B17)",
+    "delivers": "photo_model only on video projects (no migration), enable/disable video with dry_run and the approved-set guard, sceneApply and miniapps no longer forcing the model, Photo.model, model-group sessions in topological order, and 'Varyant üret' (Deneysel). Decision 4 is met from this step.",
+    "verify": "pytest:\n- the creator-invariant test (catalog, soul, create, MCP, qwen);\n- a FLUX parent, Qwen child and mixed-profile chain plan in the order FLUX then Qwen, and read fresh after a simulated run;\n- a cross-group cycle produces a plan error.\n\nLive (0 CU) on a scratch photo-only project:\n- Enable video: 0 stale photos.\n- Disable video: back to photo-only with the same photo model.\n- Qwen variants: the project model is unchanged, and run-plan shows 2 ordered sessions.",
+    "depends_on": [
+     "C5 UI: Proje Masası and quit guard (B33)"
+    ]
+   },
+   {
+    "step": "C7 Backend+UI: Projeler index, role migration, Board bulk run (B18)",
+    "delivers": "The project index with role and the migration notice, ⌘P, 'Toplu ayar' with the dry_run preview, one batch approval, and per-project batch results with affected-only resume.",
+    "verify": "Live (0 CU):\n- The groups match the real projects, and the 4 library sources are flagged.\n- The migration runs on copies in pytest first, then on the real workspace; it only adds role fields, with write_spec backups.\n- dry_run counts match what-if.\n- The batch dialog plans without starting, and jobs.json is unchanged.",
+    "depends_on": [
+     "C3 UI: store split, Çalıştırma Onayı (merged text) with resume, İşler chip, gate on (B21, B29)",
+     "C5 UI: Proje Masası and quit guard (B33)"
+    ]
+   },
+   {
+    "step": "C8 Backend+UI: Teslim and 3D & Render stages (B19, B27)",
+    "delivers": "The 3D panel with Turkish pass labels. The Teslim checklist, delivery order and exclude, a pack that prunes before collecting with a dry-run list and source_sha256, the local media stage 'Yerelde (0 CU)', and the Teslim removal rows' read paths.",
+    "verify": "Live (0 CU) on the scratch copy:\n- Build the print file, box label, kurgu and pack; the files match the manifest's source_sha256.\n- Change a take: '1 öğe sonradan değişti'.\n- Remove an overlay, then re-export: the pack uses the keyframe.\n- 0 Chrome errors.",
+    "depends_on": [
+     "C5 UI: Proje Masası and quit guard (B33)"
+    ]
+   },
+   {
+    "step": "C9 Backend+UI: Claude change review and notes (B13, B20)",
+    "delivers": "Review state, diffs and per-item revert with take_switch and file rows mapped. MCP decisions and mark_ready_for_review. Notes with delete under the lock. The review job with queued_behind. 'Değişiklikleri İncele', single-project and multi-project.",
+    "verify": "Live (0 CU) on a scratch project:\n- Claude adds 2 photos via MCP; the banner appears within 10 s.\n- Review shows the diffs.\n- Revert one photo; an intervening Claude edit survives.\n- An MCP-added asset alone triggers a refetch.\n- Delete a note.\n- 0 Chrome errors.",
+    "depends_on": [
+     "C5 UI: Proje Masası and quit guard (B33)",
+     "C7 Backend+UI: Projeler index, role migration, Board bulk run (B18)"
+    ]
+   },
+   {
+    "step": "C10 Backend+UI: removal, trash, cleanup, archive, scenes, stray folders (B14, B15, B35, B37)",
+    "delivers": "This step delivers:\n- the Kaldır dialog with dependents;\n- output trash;\n- input replace and remove;\n- 'Sürümü kaldır…';\n- Teslim row removal;\n- Temizlik;\n- Kaldırılanlar, Değişiklik geçmişi and Arşiv with typed-name delete;\n- ⌘Z through the journal;\n- 'Sahneyi kaldır…' and 'Tarifi kaldır…' (decision 3 complete);\n- stray folders.",
+    "verify": "Live (0 CU) on a duplicated scratch project:\n- Remove a photo with a dependent shot and undo it.\n- Trash a non-active take and restore it.\n- Remove a .blend with cascade='remove_renders': the renders and the .blend land in _trash, and restoring brings both back.\n- Remove a Scene Builder recipe and undo it.\n- Archive and restore.\n- Permanently delete only the scratch project.\n- Real strays are listed read-only, all showing 0 files.\n- 0 Chrome errors.",
+    "depends_on": [
+     "C9 Backend+UI: Claude change review and notes (B13, B20)"
+    ]
+   },
+   {
+    "step": "C11 UI+backend: Library, Soul, Kütüphaneden oluştur, staging and recipes (B34)",
+    "delivers": "Readiness chips, the sync banner, the Soul checklist, compose-from-library, 'Ürünü sahneye yerleştir' with the truthful preview, 'Tariften oluştur' and the AI helper placements.",
+    "verify": "Live (0 CU) on a scratch project:\n- The staging preview writes only under 05_outputs/.cache/staging_preview, and project.json mtime is unchanged.\n- 'Projeye ekle' creates one photo and a journal row.\n- A recipe creates its items, and 'Geri al' removes them.\n- 0 Chrome errors.",
+    "depends_on": [
+     "C5 UI: Proje Masası and quit guard (B33)",
+     "C6 Backend+UI: video enable/disable and Qwen variants (B16, B17)"
+    ]
+   },
+   {
+    "step": "C12 UI: Ayarlar cleanup and output review",
+    "delivers": "Five settings tabs. The max_cu_per_job label 'Koşu başına CU sınırı (tüm aşamalar)'. The GPU what-if line. colabLoginCode. Output approval states from B13.",
+    "verify": "Live (0 CU):\n- Change 'Fotoğraf GPU' in the form: the what-if counts appear. Cancel; the settings.json sha is unchanged.\n- Approve an output on a scratch project and check it in MCP get_project.\n- Run the full Chrome pass with screenshots and 0 console or network errors before any packaging (CLAUDE.md rule 4).",
+    "depends_on": [
+     "C9 Backend+UI: Claude change review and notes (B13, B20)",
+     "C3 UI: store split, Çalıştırma Onayı (merged text) with resume, İşler chip, gate on (B21, B29)"
+    ]
+   }
+  ],
+  "still_open": [
+   "Ask the user: after a capacity failure, does 'Kalan aşamalardan devam et…' need a fresh one-click confirm? The spec defaults to a fresh, prefilled confirm.",
+   "Shot take switch end to end: whether the B6 media digest marks composite and post outputs stale after use_take swaps <id>.mp4 was not traced (colab_media.py ~575-669). Confirm before C5 ships shot 'Bunu kullan'.",
+   "'Yalnız görseli kullan' (take_override) is a product choice. Confirm it with the user, or keep only 'Ayarlarıyla birlikte kullan'.",
+   "Real-run checks need explicit user approval and are never automatic: the B7 cap closing a live session, B2 binding on a live pipeline, the run-lock refusal during a real run, resume after a real no_capacity, the first Qwen two-session run (B17), and B27.",
+   "The MEDIA_S table constants are guesses until measured media entries exist.",
+   "The CLI (cli.py:227, 250) stays outside the gate as a developer path. It still takes the .studio.run lock through the shared runner code.",
+   "Approval binding covers the spec hash and the take sha, but not input-file contents. A same-name input replaced mid-run still enters the running job. It is journaled as file_replace and listed in the end banner.",
+   "The tauri-plugin-dialog crate (B33) must build in tools/build_mac.sh before C5 packaging.",
+   "The B1 cost is not measured: one full-project digest pass per summary and detail call. It is cheaper than before, because it does no conform_input I/O. Measure detail() latency on winter_cat in C0.",
+   "Scope note: B16 keeps the existing model encoding instead of adding a separate 'no video' value. That removes the migration and the creator changes that would otherwise be needed. photo_model exists only on video projects."
+  ]
+ },
+ "critique": {
+  "gaps": [
+   {
+    "severity": "major",
+    "issue": "Taking an older parent take does not make chain children stale. B1 builds a chained digest only from each dep's spec digest (photo.py:276-279 pattern, now applied to every dep). Today a dep outside the plan is hashed by its file content (photo.py:256-262), and that is the only pixel-sensitive signal. After B30 use_take swaps a parent's keyframe (with_settings=false), the parent record gets the current spec digest. The child digest is therefore unchanged, so the child reads 'Hazır' even though it was built from the previous parent pixels. This breaks J05 (truthful state) and J06. The 'impact line names the dependents' copy only lists the children; it never marks them stale.",
+    "fix": "Record the dep output shas that were shipped in each photo's index record when it is generated, e.g. rec.input_shas={dep: sha256}. photo_freshness then compares them with each dep's current rec.sha256, and a mismatch reads stale with the reason 'Girdi değişti'. Alternative: when a dep has take_override, fold its take_digest into the chained digest. Add a B30 test: switch the parent take, and the child reads 'Girdi değişti'."
+   },
+   {
+    "severity": "major",
+    "issue": "The B1 runner resolver contradicts the mixed-profile freshness contract. B1 says the photo runner 'plans under the run bucket'. With the default resolver that hashes every photo under one profile, including deps outside the run. Example: a parent is fresh on disk under the L4 distilled-int8 profile and only its child runs on A100. The child gets a digest computed from the parent's digest under the A100 profile. Freshness computes the child from the parent under rec.profile (int8), so the child reads stale right after its own run. The B17 test claims mixed-profile chains read fresh, but the B1 text does not say how.",
+    "fix": "Define the runner resolver explicitly. Emitted photos use (effective model, run-bucket profile). Every non-emitted photo uses the same resolver as photo_freshness: (effective model, rec.profile, else the Settings bucket). Write that sentence into B1, and keep the mixed-profile partial-run test in C0."
+   },
+   {
+    "severity": "major",
+    "issue": "A chain that crosses a session boundary has no way to get its inputs. orchestrator.py builds every unit's plan before any session runs (orchestrator.py:395-420). It then runs the groups keyed by (adapter_name, profile) one after another (orchestrator.py:428-436). In-session chaining relies on j.publish and needs, which work only inside one VM (photo.py:296-302). For a Qwen child of a FLUX parent that is not on disk yet, the Qwen plan is built when the parent file does not exist, so files[key] is missing (photo.py:250-252). Also, _ordered auto-includes missing deps as required (photo.py:205-214), which would pull the FLUX parent into the Qwen group. B17 orders the sessions but never says the next group is re-planned after the previous session has delivered. The Plan dataclass still carries a single adapter_name and profile.",
+    "fix": "In B17, specify the following:\n- Build per-group plans lazily: plan group N+1 only after group N's outputs are saved and update_index has run.\n- _ordered stays within its group. A cross-group dep is never emitted in another group, and is shipped from disk as f'{dep}.png'.\n- If a cross-group dep failed or was skipped, its dependents are recorded as skipped with the reason 'üst fotoğraf üretilemedi'.\n- make_plan returns a list of per-(adapter, profile) Plans, or the orchestrator splits them.\n- Across projects in a batch, groups are ordered topologically over all units, not by dict insertion order (orchestrator.py:428).\n- Add a test for a parent that is missing on disk."
+   },
+   {
+    "severity": "major",
+    "issue": "The merged 'Çalıştırma Onayı' text mixes up two different flows.\n- Today kind 'resume' means reattaching to an orphan Colab session to recover its outputs (server.py:1627-1636, 2690-2698). It has no stages, and its project may be ''.\n- The merged text removes 'reattach'. It then describes Resume ('Kalan aşamalardan devam et…') as locking completed stages while showing session GPU, elapsed time and burn rate. Those are reattach fields. After a no_capacity failure no session exists, so they are meaningless there.\n- B2 makes kind 'resume' return session data, yet the stored Jobs sheet still opens 'Çıktıları kurtar…' in reattach mode.\nWithout a fix, J15 'kurtarmak' and decision 2 'kalan aşamadan devam' have no single consistent contract, and mockups would copy the wrong text.",
+    "fix": "Split into two modes.\n(a) 'Kalan aşamalardan devam et…': a new pipeline submit whose stages come from the failed job's stage_results (not_run or failed). It uses a normal plan_id, with the GPU and wait time editable. No session fields.\n(b) 'Çıktıları kurtar…': kind 'resume' (reattach). It shows the session GPU, elapsed time, burn rate and 'Oturum açık kaldıkça CU harcar', and is gated by a session-scoped plan_id. Its project may be ''.\nRewrite the run_approval text and the B2 'resume' wording to match."
+   },
+   {
+    "severity": "minor",
+    "issue": "Spec save validation still checks every photo with the project adapter. lint.project_errors (lint.py:102-103) runs on save (server.py:577, 760, 793), and detail runs the same check (server.py:272). A Qwen photo inside a FLUX project is therefore checked against FLUX limits (max_refs 10, max_megapixels 4.0) instead of Qwen's (3 refs, 2.5 MP, needs at least one source). draft_photos (photo.py:333) also uses one adapter for the whole project, so B9 photo drafts of Qwen photos run under the wrong model. B17 does not list lint.py.",
+    "fix": "In B17, make project_errors and the detail errors validate per effective-model group, the same way as B1. Make draft_photos and the photo draft path group by effective model. Add lint.py to the B17 files."
+   },
+   {
+    "severity": "minor",
+    "issue": "A finished retouch can falsely read 'Rötuş sırada'. The retouch spec stays on the photo after the run (orchestrator.py never clears it). With write_cache=False, B1 maps a missing context file to 'Rötuş sırada'. That file is a cache artefact in 05_outputs/.cache (photo.py:112-115), so after any cache eviction a completed retouch shows as pending.",
+    "fix": "Hash the retouch-context key (base and mask sha plus grow and denoise, the inputs to the tag at photo.py:112) instead of the context file's pixels. Freshness then never needs the cache file. Show 'Rötuş sırada' only when the digest differs."
+   },
+   {
+    "severity": "minor",
+    "issue": "B10 POST /shots on a photo-only project is not defined. project_errors rejects shots when the model is a photo adapter (lint.py:96-97), so the decision 'foto projesine video dahil' depends on an unstated order: enable video first, then add the shot.",
+    "fix": "State that POST /shots on a photo-only project returns 409 with 'Önce Video ekle', or runs the B16 video/enable dry_run inline. Make the Yapı 'Shot ekle' entry route to the 'Video ekle' dialog."
+   },
+   {
+    "severity": "minor",
+    "issue": "The B12 'no direct PROJECT_FILE write' grep test would miss aliased writers. Several writers never name PROJECT_FILE at the write site: tmp.replace(pf) (server.py:2475, 2541; mcp_server.py:421, 465), tmp.replace(proj_path) (scene_builder.py:854), and the literal \"project.json\" (colab_media.py:669).",
+    "fix": "Write the test as an AST or regex check for any write_text or replace call whose target path resolves to project.json, including literals and pf, proj_path or path aliases. Alternatively, monkeypatch Path.replace and Path.write_text during the full test suite and assert that only spec_store writes project.json."
+   },
+   {
+    "severity": "minor",
+    "issue": "The use_take run-lock guard covers the item and 'items that chain from it', but not shots that use a photo as a frame input. While a video stage runs, switching a photo that an approved shot uses as its first frame (if it has not been uploaded yet) silently changes that shot's input.",
+    "fix": "Define a dependent as every B10 dependent: chained_from, shot frames, inputs[].photo or .render, layout, refs and lock. Use that definition both for the .studio.run lock contents and for the use_take, trash and video/enable guards."
+   },
+   {
+    "severity": "minor",
+    "issue": "B5 says on_status appends to job['result'].setdefault('stage_results', []), but job['result'] is None until the runner returns (jobs.py:80), and the success path replaces it with res (jobs.py:179-183).",
+    "fix": "Write the entry to job.setdefault('stage_results', []) at the top level, and merge it into result when the job finishes. Or initialise result to {} on submit."
+   }
+  ],
+  "decision_violations": [],
+  "verdict": "needs_revision"
+ },
+ "mvp": {
+  "mvp_goal": "A first release for one non-technical user. Claude writes the project and the user runs, inspects, picks takes and delivers. The release fixes Phase A diagnoses 1-5, 7, 9 and part of 6 and 10:\n- Every photo and shot state is truthful. Today all 33 L4-int8 records read 'Güncel değil', because summary calls make_plan(d, project) with the default bucket '40' (server.py:213, photo.py:221-229).\n- No CU leaves without one approval dialog. It shows what runs, on which GPU, the estimated CU and a cap that covers every offered stage. Today the UI calls api.start or api.resumeSession at 5 sites with no confirm (ProductionView.tsx:267, 271, 289; BlenderToolsDialog.tsx:82; JobsSheet.tsx:66), and serve() starts the Scheduler thread (server.py:3759).\n- The end-to-end run is render, photo, then video. After a capacity failure it resumes from the remaining stages.\n- One project desk lists items with their state, lets the user edit, add and delete items over HTTP, and pick a photo take at 0 CU. That take switch reuses the existing route at server.py:1074-1125 and 3463, which the UI never wires.\n- A Teslim stage exposes the 0 CU local tools that exist but are not reachable from the UI: Etsy pack, local kurgu, print file, box label and mobile QC (server.py routes r_export_etsy, r_edit:2142, r_print_file_prepare, r_box_label_create, r_etsy_mobile_qc).\n\nMVP = C0, C1 (cut), C2 (cut), C3 (cut), C4 (cut), C5 (cut) and C8 (cut). C6, C7 and C9-C12 are deferred. Each MVP step is verified at 0 CU in the live app, on a scratch 'Çoğalt' copy (r_duplicate) wherever it writes.",
+  "mvp_steps": [
+   {
+    "step": "C0 Backend: truthful photo state (B1, plus critic gaps 1, 2 and 6)",
+    "includes": [
+     "B1 make_plan(..., resolve=None, write_cache=True): a per-photo resolver, validation per adapter group, invalid and profile_missing as per-photo states (no raise; the base.py:101-105 KeyError is caught per photo), digests over the full project in dependency order, and `only` that filters emitted jobs only. This fixes the partial-run digest drift: today a dep outside `only` is hashed by file at photo.py:244-262, while a planned dep is chained at 276-279.",
+     "write_cache=False skips conform_input and prepare_retouch_context (photo.py:252-265). Critic gap 6: the retouch digest hashes the context KEY (base sha, mask sha, grow, denoise; photo.py:112 tag inputs), not the cache file. So 'Rötuş sırada' shows only on a real digest mismatch, never after a cache eviction.",
+     "Critic gap 2, the runner resolver stated explicitly: emitted photos use (effective model, run-bucket profile). Every non-emitted photo uses the photo_freshness resolver (rec.profile from keyframes/index.json, else the Settings photo_gpu bucket). This replaces the single bucket at orchestrator.py:404-405.",
+     "Critic gap 1: each generated photo index record gains input_shas {dep_id: sha256}, written at orchestrator.py:773-779 and 875-887. photo_freshness marks a child stale with 'Girdi değişti' when a dep's current rec.sha256 differs.",
+     "Workspace.photo_freshness(d, project, settings) returns fresh, stale, missing, invalid or profile_missing, plus the profile_differs marker. It is used by summary (server.py:213, so valid no longer flips at 226), detail (360), the retouch checks (952, 1109), _sync_photo_fresh (1025-1041), photos_pending (1487) and select_photo_version (1110-1113)."
+    ],
+    "why_now": "Every later screen and the approval dialog read these states. Today the main Phase A diagnosis, the false 'Güncel değil', makes 'Bekleyenleri Üret' either do nothing or spend CU blindly. It is pure backend and verifiable with pytest plus a find -newer snapshot."
+   },
+   {
+    "step": "C1 (cut) Backend: run plan, gate (off), stage scope and results, dedupe, scheduler off, honest messages (B2-lite, B4-lite, B5, B8, B21, B23, B24, B28, B32)",
+    "includes": [
+     "B2-lite, run_plan.py plus POST /api/run-plan:\n- inputs: stages, only (per kind), force_items, gpus {render, photo, video}, wait_capacity_min and kind, including 'resume';\n- no what-if overlay;\n- returns plan_id with expiry, per-stage items with reason, profile_differs, skipped counts with reason, gpu_options, warnings, item_rev per planned item and settings_rev.\nJobManager.submit (jobs.py:71) gains require_plan (default False). With it on, the kinds {render, photo, generate, pipeline, media, cloud, resume} need a valid unexpired plan_id: 428 if it is missing, 409 only when a planned item_rev or settings_rev changed. The job stores the approved {stage: {id: spec_hash}}. Runners skip changed or removed ids as skipped_after_approval. take_sha binding is NOT included.",
+     "Resume split (critic gap 4), two modes:\n- (a) 'Kalan aşamalardan devam et…' is a new kind 'pipeline' plan. Its stages come from the failed job's stage_results (not_run or failed), with the GPU and wait time editable.\n- (b) 'Çıktıları kurtar…' is kind 'resume', the existing reattach (server.py:1627-1636, 2690-2698). Its plan returns the session GPU, elapsed time and burn rate, it is gated by a session-scoped plan_id, and its project may be ''.",
+     "B4-lite: _run_pipeline (server.py:1525-1607) accepts stages[] and per-stage gpus, replacing the forced 'gpu': None at 1564 and 1593. Media is never auto-appended unless 'media' is in stages[]. The MVP UI never sends 'media'; see C2. Batch scope and only_by_stage for multiple projects are NOT included.",
+     "B5 stage_results: run_stage (server.py:1551-1560) and the cancel and exception paths emit {stage, state, cu_spent, seconds, gpu, done, failed, skipped, error_code, error}. Critic gap 10: on_status (jobs.py:162-164) pops 'stage_result' first and appends it to job.setdefault('stage_results', []) at the top level of the job, because job['result'] is None until the runner returns (jobs.py:80). It then calls _save. A message carrying only stage_result does not replace job['status']. The final update merges stage_results into result.",
+     "B8: submit returns 409 with the job id when a project, stage and item overlap a queued or running job; client_token idempotency.",
+     "B21: ProjectDetail carries running_job {id, stage, approved ids}.",
+     "B23: cloud_engine shots and photos without a byok output, and talking-avatar shots (until C13c), are skipped with reason hidden_feature and are never bundled. Voiceover items are NOT hidden (decision 5 revised 30 Nov; C13a).",
+     "B24: App(persist_jobs=True, start_scheduler=False) in serve() (server.py:1709, 1727-1732, 3759). The schedule routes stay hidden.",
+     "B28: plain no_capacity copy; no '--gpu' advice and no 'harcama yok' after paid stages.",
+     "B32: emit **extra with {waited_s, limit_s, gpu, attempt}, phases waiting_capacity and session (orchestrator.py:312-333). The DEFAULTS wait_capacity_min (settings.py:17) becomes 15 for new installs."
+    ],
+    "why_now": "The dialog needs a truthful, read-only plan, and the gate must exist before the UI can switch it on. Resume after no_capacity is a binding decision (section 7). The scheduler thread can spend CU with no approval today (server.py:3759 passes scheduler=True)."
+   },
+   {
+    "step": "C2 (cut) Backend: estimates and one CU cap for render, photo and video (B3 without media, B7 without media, B22)",
+    "includes": [
+     "B3: the photo estimate from measured seconds in keyframes/index.json per adapter, profile, megapixels and GPU, else a table. The render estimate from .render_index seconds. The video estimate stays estimate_mod.estimate (server.py:1346-1348). Each adds the session overhead (estimate.py SETUP_S/CLOSE_S/MODEL_LOAD_S) per session and returns basis 'measured', 'table' or null. Remove the photo-only early return in detail (server.py:274-282) so photo-only projects get an estimate.",
+     "B7 without media: max_cu_per_job (settings.py:25) becomes one shared per-job budget across the render, photo and video stages. Today it caps only photo and video sessions (server.py:1384, 1445, 1469; orchestrator.py:459-463, 593-599), and render.py has no cap. A stage does not start when the remaining budget is below its estimate. 0 = 'Sınır yok'. Ayarlar label: 'Koşu başına CU sınırı (render, foto, video)'. Media is excluded because the MVP never submits it; the label says exactly which stages it covers.",
+     "B22: runs.jsonl records cu_spent per stage, including cancelled runs, with a balance-difference fallback. stats returns an incomplete flag, shown as 'en az' (stats.py:85 treats None as 0 today)."
+    ],
+    "why_now": "An estimate and a cap the user can trust are core to the one approval gate (J03, decision 2). The cap must be true for every stage the dialog offers, or the cap field would be fake UI."
+   },
+   {
+    "step": "C3 (cut) UI: Çalıştırma Onayı, İşler chip, gate on",
+    "includes": [
+     "projectStore split from StudioContext, so drafts survive navigation (Phase A #5).",
+     "RunApprovalDialog replaces all 5 call sites (ProductionView.tsx:267, 271, 289; BlenderToolsDialog.tsx:82; JobsSheet.tsx:66). It uses the merged run_approval text, minus media, what-if and photo session order. Rows come from run-plan; Vazgeç, Esc and Enter never submit; 'tahmin yok' requires a cap; 'GPU bulunamazsa bekle' is prefilled; the two resume modes, (a) devam and (b) kurtar, open from İşler.",
+     "tools/check_run_gate.sh fails on any api.start(, api.batch( or api.resumeSession( outside RunApprovalDialog.tsx.",
+     "serve() sets require_plan=True.",
+     "İşler chip: 'GPU bekleniyor {waited}/{limit} dk · CU harcanmıyor'; PHASE_LABEL gains session and waiting_capacity; a persistent failure banner; per-stage results; 'Kalan aşamalardan devam et…' when stage_results has not_run or failed stages.",
+     "When a job finishes, the project detail refetches (Phase A #4).",
+     "The photo 'Taslak (L4)' and video draft buttons are hidden, because draft outputs have no view yet (Phase A #4 and #10; B9 deferred)."
+    ],
+    "why_now": "This is the single CU gate (Phase A #2), the end-to-end run (#3) and the capacity recovery path. It also restores the lost ConfirmRun as a regression fix."
+   },
+   {
+    "step": "C4 (cut) Backend: item CRUD with revisions, locked save, photo take switch with run guard, revs poll, export guard (B10, B11-lite, B31, part of B30, export guard)",
+    "includes": [
+     "B10: POST /api/projects/{name}/photos|shots|renders with server-allocated ids (a template or a source). PATCH /photos|shots|renders/{id} wraps update_photo/update_shot/update_render (server.py:812, 842, 873) and covers prompt, seed and overlays. DELETE wraps remove_photo/remove_shot/remove_render (894, 833, 864). It returns dependents (chained_from, shot frames, inputs[].photo/.render, layout/refs/lock) and refuses with 409 unless cascade='detach'. It is spec-only: outputs stay on disk. Today remove_photo (894-901) does no dependent check.",
+     "Critic gap 7: POST /shots on a photo-only project (lint.py:96-97) returns 409 'Önce Video ekle · bu sürümde yok', and the UI hides 'Shot ekle' there.",
+     "B11-lite:\n- ProjectDetail gains rev plus item_rev per photo, shot and render, plus settings_rev. PATCH and DELETE take the item_rev and return 409 with the current item on a mismatch; changes to other items never conflict.\n- spec_store.project_lock(pdir) takes fcntl.flock on <project>/.studio.lock and is held across read, validate, backup and replace in Workspace.save (server.py:750-771) and the two direct MCP writers (mcp_server.py:415-421, 460-466).\n- Backup names get milliseconds plus a sequence; today it is second resolution at server.py:767, so two saves in one second overwrite the backup.",
+     "Photo take switch: the existing select_photo_version (server.py:1074-1125) plus B1 freshness:\n- it is refused with 'Süren koşu bu öğeyi üretiyor · koşu bitince seçin' while a queued or running in-process job includes the project (project-level guard; no .studio.run per-item lock);\n- it returns from_take (the archived _old path from _archive_active_keyframe, 1007), so 'Geri al' re-selects it through the same route (paths under 04_assets/ are accepted, 1082-1083);\n- because of gap 1, children of a switched parent read 'Girdi değişti'.",
+     "Export guard: export_etsy_pack (etsy_export.py:118-123) uses gorseller/<id>.jpg only when deliverable_needed(ph) (photo.py:646-647) is true, else keyframes/<id>.png. This replaces B36 trash pruning in the MVP. select_photo_version already unlinks a stale JPG (1116-1121).",
+     "B31: GET /api/projects/revs returns {name: {rev, mtime, index_mtime, assets_mtime, notes_mtime}} from stats and sha only, with no planning, so Claude's MCP edits show up."
+    ],
+    "why_now": "Add, edit and delete items over HTTP is a binding decision (section 7: today removals exist only in MCP). Picking a take at 0 CU is J06, Phase A #9. Item-level revisions and the lock stop Claude's concurrent MCP edits from being silently lost while the user edits in the desk."
+   },
+   {
+    "step": "C5 (cut) UI: Proje Masası",
+    "includes": [
+     "Three-pane desk:\n- Yapı panel (left): Fotoğraflar, Video if the project is not photo-only, 3D (existing BlenderToolsDialog) and Teslim.\n- Aşama panosu: a state chip per item from C0, with the reason and the 'farklı GPU profili' marker.\n- Öğe tuvali ve Sürümler (center): the photo versions grid, 'Bunu kullan' with the run-guard copy and a 'Geri al' toast.\n- İnceleyici (right): Temel/Gelişmiş, with the expert parameters (Seed, Denoise, CFG, Shift, NAG, i2v/flf2v) under Gelişmiş.",
+     "Per-item save with item_rev and a conflict notice ('Claude bu öğeyi değiştirdi · yeniden yükle'). The dirty draft survives navigation; Chrome gets beforeunload.",
+     "Add photo, shot (only on video projects) and render. 'Kaldır…' dialog: it lists the dependents, offers 'Bağlantıları kopar ve kaldır', and states 'Çıktı dosyaları diskte kalır'.",
+     "'Yeni seed ile tekrar…' saves the seed with PATCH, then opens RunApprovalDialog for that item.",
+     "The overlay list with 'Kaldır' notes 'Paket ana kareyi kullanır'.",
+     "Single-item 'Üret' and project 'Çalıştır…' open RunApprovalDialog only.",
+     "The store polls revs every 10 s and refetches the changed project.",
+     "Hidden in the MVP, with no dead controls: the composite, lock and restore pass pickers, the VideoInspector post and auto-QC fields (only the deferred media stage reads them), 'Ayarlarını yükle', directorCompose write-back and shot 'Bunu kullan'."
+    ],
+    "why_now": "The desk is where the user reviews, runs and picks takes. It replaces the overloaded ProductionView (Phase A #12) and the draft loss (#5)."
+   },
+   {
+    "step": "C8 (cut) Backend+UI: Teslim basics (0 CU only)",
+    "includes": [
+     "The Teslim stage absorbs ExportDialog.tsx: the Etsy pack (api.exportEtsyPack, api.ts:867) with the C4 export guard.",
+     "Local kurgu through api.edit (api.ts:667 to r_edit server.py:2142, ffmpeg, 0 CU). The B6 fragment: edit_project defaults to the saved project.edit, so the saved kurgu settings are used.",
+     "New api.ts clients and controls for the existing routes r_print_file_prepare (300 DPI), r_box_label_create and r_etsy_mobile_qc. These are MCP-only today (Phase A #6).",
+     "A checklist row per output with 'Klasörde göster' (r_fs_reveal)."
+    ],
+    "why_now": "No Etsy pack has ever been exported (Phase A #6). Kurgu failed late on L4 no_capacity while the local 0 CU path existed but was unreachable (#7). These are the delivery basics, and all of them are existing 0 CU routes."
+   }
+  ],
+  "mvp_screens": [
+   "Uygulama kabuğu ve Üst çubuk: the İşler chip with the waiting_capacity, session and failure banner states; 'Kalan aşamalardan devam et…' and 'Çıktıları kurtar…' entries open RunApprovalDialog.",
+   "Proje Masası frame plus the Yapı panel (left): Fotoğraflar, Video (absent on photo-only projects), 3D (opens the existing BlenderToolsDialog, its render call routed through the gate) and Teslim.",
+   "Aşama panosu (Fotoğraflar or Video): the truthful state per item (Hazır, Ayar değişti, Girdi değişti, Çıktı yok, Geçersiz, profil bulunamadı, Rötuş sırada), the 'farklı GPU profili' marker, 'Ekle' and 'Kaldır…'.",
+   "Öğe tuvali ve Sürümler (photos only): the versions grid, 'Bunu kullan' with the run-guard copy, 'Geri al', and 'Yeni seed ile tekrar…'.",
+   "İnceleyici (right): Temel/Gelişmiş, per-item save with the conflict notice, and the overlay list. The composite, lock and restore pickers and the video post fields are hidden.",
+   "Çalıştırma Onayı (dialog): the merged run_approval text minus media, what-if and photo session order. Item rows with reasons, a GPU select per stage that re-plans, the estimate with its basis, the 'Koşu başına CU sınırı' prefill, 'GPU bulunamazsa bekle', and the two resume modes.",
+   "Kaldır (dialog): lists the dependents and offers 'Bağlantıları kopar ve kaldır', with the note 'Çıktı dosyaları diskte kalır'.",
+   "Teslim aşaması: Etsy paketi, Yerel kurgu (0 CU), Baskı dosyası (300 DPI), Kutu etiketi, Mobil QC, each with a result row and 'Klasörde göster'.",
+   "İşler & Harcama (the existing JobsSheet, rewired): per-stage results with cu_spent ('en az' when incomplete), open sessions, and resume entries.",
+   "Ayarlar (the existing SettingsView, with one label change): 'Koşu başına CU sınırı (render, foto, video)'. Kütüphane: the existing LibraryView, unchanged."
+  ],
+  "deferred": [
+   {
+    "item": "C6: B16 photo_model and video enable/disable (removes the photo-only lock), plus B17 Qwen per-photo model and model-group sessions",
+    "why_later": "Decision 3 (remove the photo-only lock) and decision 4 (Qwen stays visible) are binding, but neither is among the worst Phase A problems. Both need the creator-invariant tests across 5 creators. B17 also carries 3 open critic gaps: gap 3 (cross-session chain inputs need lazy per-group planning, orchestrator.py:395-436), gap 5 (lint.py:102-103 and draft_photos validate with one adapter) and the session ordering. In the MVP, 'Shot ekle' is absent on photo-only projects, POST /shots returns 409, and no mixed-model project can be created from the UI. This is the first release after the MVP."
+   },
+   {
+    "item": "C7: B18 project role and migration, the Projeler index, Board bulk run and r_batch scope",
+    "why_later": "Multi-project Board (decision 4) and bulk runs need B4 only_by_stage, per-project batch results and the role migration on the real workspace. The single-project flow covers the core jobs J01-J08 first. r_batch stays gated by require_plan, with no UI caller."
+   },
+   {
+    "item": "C9: B13 Claude change review, diffs, per-item revert, mark_ready_for_review; B20 item-neutral notes and note delete",
+    "why_later": "Needs the full B12 journal across 20+ writers. In the MVP the revs poll plus item_rev conflicts make Claude's edits visible and non-destructive. A dedicated review mode is an improvement, not a fix of a Phase A failure."
+   },
+   {
+    "item": "B12 full single spec writer: journal over all writers (history.py, scene_builder.py, miniapps.py, staging.py, local_blender.py, overlay_gen.py, clip_chain.py, soul_id.py, colab_media.py, qwen, infinitetalk, cloud_api.py, click_to_ad.py, product_catalog.py, cli.py) and the monkeypatch test (critic gap 8)",
+    "why_later": "Size L, mostly mechanical. The MVP locks Workspace.save and the 2 direct MCP writers only. Known limit: MCP tools that write through those other modules (for example create_overlay to overlay_gen.py:287) are unlocked, so a same-second clash with a desk save can still lose one write. The window is small, because writes are read-modify-write in one call."
+   },
+   {
+    "item": "B11 update_index for all index writers",
+    "why_later": "Runners load and save the index back to back (orchestrator.py:773-779 and 875-887; render.py:300), so the window is milliseconds. The MVP take switch is refused for the whole project while it is in a queued or running in-process job, which removes the use_take race over HTTP."
+   },
+   {
+    "item": "Per-item .studio.run flock, take_sha approval binding, and cross-process take-switch guard (B2/B30 parts, critic gap 9)",
+    "why_later": "The MVP guards at project level and in process. Known limit: MCP restore_history (mcp_server.py:572-576) during a run is not blocked. Spec-hash binding still skips spec-changed items."
+   },
+   {
+    "item": "B30 unified use_take (shot takes, history restore routes, take_override, 'Yalnız görseli kullan')",
+    "why_later": "The photo switch reuses select_photo_version. The shot take switch's effect on composite and post freshness is untraced (still_open), and take_override is an open product question for the user."
+   },
+   {
+    "item": "B6 media digest, B3 and B7 media parts, B27 local media stage in the pipeline, composite/QC/post on Colab",
+    "why_later": "has_auto_post_stages makes _run_pipeline append a Colab T4 media stage on every run, with no idempotency (server.py:1596-1607). The MVP never sends 'media', so no non-idempotent CU path is offered. Local kurgu covers delivery at 0 CU. The MEDIA_S constants are guesses until measured. The video post and auto-QC fields are hidden until this ships."
+   },
+   {
+    "item": "B9 photo drafts and the seed-sweep UI",
+    "why_later": "Draft outputs (05_outputs/drafts) have no review view, so drafts would spend CU on invisible results (Phase A #4). The draft buttons are hidden in the MVP."
+   },
+   {
+    "item": "C10: B14 trash and cleanup, B15 project archive/delete, B35 stray folders, B36 trash-based pruning, B37 scene and .blend removal",
+    "why_later": "Decision 3 asks for project archive/delete and scene removal; the MVP covers only HTTP item delete (spec-only, outputs kept). Trash, restore and permanent delete need the journal (B12) for safe undo. The stale-JPG risk is closed in the MVP by the export guard instead of B36."
+   },
+   {
+    "item": "C11: Library readiness chips, sync banner, Soul checklist, Kütüphaneden oluştur, staging preview (B34), recipes, AI helper placement",
+    "why_later": "Soul and the AI helper (decision 4) stay reachable through the existing LibraryView and AISheet, unchanged. The guided library flow (Phase A #8) is a supporting job, not core delivery."
+   },
+   {
+    "item": "C12 Ayarlar cleanup to five tabs, the GPU what-if line, colabLoginCode, output approvals",
+    "why_later": "Needs the B2 what-if overlay and B13. The MVP changes only the cap label."
+   },
+   {
+    "item": "Full 3D & Render stage panel with Turkish pass labels (C8 part); B19 delivery order/exclude and source_sha256",
+    "why_later": "BlenderToolsDialog already works and is gated. Delivery ordering and the changed-since-pack notice are refinements after the first pack has been exported."
+   },
+   {
+    "item": "B33 native Tauri quit guard",
+    "why_later": "It adds the tauri-plugin-dialog crate, which must build in tools/build_mac.sh, and needs the packaged app to verify. The MVP covers Chrome with beforeunload. The İşler drawer shows and stops open sessions."
+   },
+   {
+    "item": "B29 session and doctor freshness; B25 history spec route; B26 the /check route; B2 what-if overlay; r_batch_patch dry_run",
+    "why_later": "None fixes a Phase A core failure. The run-plan already explains why each item is pending."
+   }
+  ],
+  "mvp_backend_changes": [
+   "B1, plus critic gaps 1, 2 and 6 (C0): per-photo resolver, per-photo invalid and profile_missing states, full-project digests, `only` filters jobs only, write_cache=False, the retouch key digest, an explicit runner resolver for non-emitted photos, rec.input_shas and photo_freshness. Files: photo.py, server.py (213, 360, 952, 1025-1041, 1109, 1487), orchestrator.py (404-405, 773-779, 875-887), tests.",
+   "B2-lite (C1): run_plan.py, POST /api/run-plan with plan_id, item_rev and settings_rev, the require_plan gate in jobs.py:71 (428/409), spec_hash binding with skipped_after_approval, and the two resume modes (devam = a pipeline plan from stage_results; kurtar = a session-scoped plan for kind 'resume').",
+   "B4-lite (C1): _run_pipeline stages[] and gpus {render, photo, video}, replacing the forced 'gpu': None (server.py:1564, 1593). Media is never auto-appended unless requested.",
+   "B5 (C1): stage_results stored at the top level of the job (critic gap 10), on_status pops stage_result before it sets status (jobs.py:162-164), merged at finish, kept by _load, and written to runs.jsonl.",
+   "B8 (C1): overlap dedupe with 409 and client_token.",
+   "B21 (C1): ProjectDetail.running_job.",
+   "B23 (C1): hidden-feature items skipped and never bundled.",
+   "B24 (C1): serve() persists jobs.json without starting the Scheduler (server.py:1709, 1727-1732, 3759).",
+   "B28 (C1): plain no_capacity copy.",
+   "B32 (C1): structured waiting_capacity status; wait_capacity_min default 15 for new installs only.",
+   "B3 minus media (C2): photo and render estimates with basis; drop the photo-only early return (server.py:274-282).",
+   "B7 minus media (C2): max_cu_per_job (settings.py:25) as one budget across render, photo and video, including render.py, which has no cap today.",
+   "B22 (C2): per-stage cu_spent in runs.jsonl and the stats incomplete flag.",
+   "B10 (C4): HTTP POST, PATCH and DELETE for photos, shots and renders, with dependents, cascade='detach' and spec-only delete. POST /shots on photo-only returns 409 (critic gap 7).",
+   "B11-lite (C4): rev, item_rev and settings_rev; spec_store.project_lock on <project>/.studio.lock around Workspace.save (server.py:750-771) and mcp_server.py:415-421 and 460-466; millisecond backup names.",
+   "B30-lite (C4): select_photo_version (server.py:1074-1125) refused while the project is in a queued or running job, returns from_take, and uses B1 freshness.",
+   "Export guard (C4): etsy_export.py:118-123 uses the gorseller JPG only when deliverable_needed(ph).",
+   "B31 (C4): GET /api/projects/revs, stat and sha only.",
+   "edit_project defaults to the saved project.edit (C8, the B6 fragment); api.ts clients for the existing print-file, box-label and mobile-qc routes."
+  ],
+  "acceptance": [
+   "READ-ONLY GUARD: before C0 merges, nobody runs `studio serve` or make_plan against /Users/soner/Documents/Colab Video Studio. Today's make_plan writes 05_outputs/.cache through conform_input (photo.py:262-265). C0 tests run on fixtures or a scratch copy.",
+   "C0 pytest is green, with these cases: L4 distilled-int8 records read fresh while Settings says A100; a partial run of a chained child stamps the full-plan digest; an unknown profile reads profile_missing without raising; a parent fresh under int8 plus a child run on A100 both read fresh afterwards; replacing a parent's keyframe sha makes the child read 'Girdi değişti'; a completed retouch with its cache file deleted reads fresh; freshness writes nothing under 05_outputs/.cache.",
+   "C0 live (0 CU): `touch /tmp/stamp` (or a scratchpad stamp), start serve after C0, GET /api/projects plus the winter_cat detail, and `find '/Users/soner/Documents/Colab Video Studio' -newer <stamp> -type f` lists no files. winter_cat shows pending_photos 0 in Chrome, villa and brand_kit show their unproduced photos as 'Çıktı yok', and there are 0 console or network errors.",
+   "C1 pytest with fake runners covers:\n- 428 without plan_id when require_plan=True, for every gated kind;\n- a 409 only on a changed planned item_rev or settings_rev;\n- an item changed or removed after approval is skipped as skipped_after_approval;\n- stage_results survive a simulated kill and _load;\n- the status phase survives a message carrying only stage_result;\n- an overlapping submit returns 409 with the job id;\n- serve mode writes jobs.json and starts no schedule thread;\n- hidden-feature items appear as skipped and are absent from the bundle;\n- a pipeline with stages=['photo','video'] never runs render or media.",
+   "C1 live (0 CU): curl POST /api/run-plan on real projects returns items, reasons and gpu_options, and find -newer shows no workspace changes except none (the plan is not persisted to the workspace).",
+   "C2 pytest: a fake render, photo and video run stops before the stage whose estimate exceeds the remaining max_cu_per_job, and it now applies to render. A photo-only project detail returns an estimate. Stats with a missing cu_spent return incomplete=true.",
+   "C2 live (0 CU): run-plan on winter_cat shows a 'measured' photo basis, and the settings.json sha is unchanged before and after.",
+   "C3 live in Chrome (0 CU):\n- Every former call site opens RunApprovalDialog: photo Üret, video Üret, Çalıştır, Blender render and session kurtar. Its rows match run-plan.\n- A GPU change re-plans.\n- Vazgeç, Esc and Enter never submit, and jobs.json gains no entry.\n- curl to a job route without plan_id returns 428.\n- tools/check_run_gate.sh passes.\n- The draft buttons are absent.\n- A synthetic failed job with stage_results in a scratch STUDIO_HOME offers 'Kalan aşamalardan devam et…' with only the not_run or failed stages.\n- 0 console or network errors, and screenshots are taken.",
+   "C4 pytest covers:\n- POST, PATCH and DELETE per item;\n- DELETE with a dependent returns 409 until cascade='detach';\n- a stale item_rev returns 409 while an edit to another item succeeds;\n- two processes (an MCP-style direct writer plus Workspace.save) under project_lock lose no write;\n- two saves in one second keep two backups;\n- POST /shots on photo-only returns 409;\n- select_photo_version is refused while a fake job holds the project, and otherwise keeps the photo fresh with from_take returned;\n- export after removing the last overlay packs keyframes/<id>.png;\n- revs change after add_asset and after a note add.",
+   "C4 live (0 CU): curl /api/projects/revs on the real workspace returns in under 200 ms, and find -newer shows no changes.",
+   "C5 live on a scratch 'Çoğalt' copy of winter_cat (0 CU):\n- A dirty draft survives switching projects.\n- 'Bunu kullan' on an older take keeps the photo 'Hazır', its chain children show 'Girdi değişti', and 'Geri al' restores the previous take.\n- Add then delete a photo; deleting one with a dependent shows the dependents list first.\n- An MCP edit to another item causes no conflict, and an MCP edit to the open item shows the conflict notice.\n- No 'Shot ekle' on a photo-only project, and no visible composite, post or draft controls.\n- 0 console or network errors, and screenshots are taken.",
+   "C8 live on the scratch copy (0 CU): export the Etsy pack, run local kurgu, the print file, the box label and mobile QC from Teslim. Each writes only inside the scratch project, and each result row opens in Finder. 0 Chrome errors.",
+   "Packaging (CLAUDE.md rules 4 and 5): only after a full live Chrome pass with screenshots and 0 console or network errors, run bash tools/build_mac.sh, keep a single /Applications copy, and run xattr -cr.",
+   "NOT acceptance (each needs explicit user approval and a real CU run, never automatic): the cap closing a live session; spec-hash binding on a live pipeline; resume after a real no_capacity; the reattach 'Çıktıları kurtar…' on a real orphan session; measured estimate accuracy."
+  ]
+ }
+}

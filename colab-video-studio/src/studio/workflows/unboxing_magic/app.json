@@ -1,0 +1,41 @@
+{
+  "id": "unboxing_magic",
+  "order": 6,
+  "name": "Sihirli Kutu Açılışı (FLF2V)",
+  "category": "product",
+  "badge": "İlk → Son Kare",
+  "kind": "video",
+  "gpu": "A100",
+  "est_cu": 0.5,
+  "motion_id": "dolly_in",
+  "description": "Kapalı ürün kutusundan açılmış vitrin anına iki doğal insan eliyle pürüzsüz geçiş + gerçekçi karton açılış sesi.",
+  "director": {
+    "camera_body": "modern_cinema",
+    "lens": "50mm_natural",
+    "aperture": "f2_8",
+    "lighting": "window_diffused",
+    "pacing": "single_shot",
+    "motion": "dolly_in"
+  },
+  "inputs": [
+    {"key": "first", "label": "İlk Kare (Kapalı Kutu)", "type": "image", "required": true},
+    {"key": "last", "label": "Son Kare (Açılmış Kutu)", "type": "image", "required": true},
+    {"key": "product", "label": "Ürün Tarifi", "type": "text", "default": "the premium gift box on a sunlit matte oak table"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "shots",
+    "items": [
+      {
+        "id_prefix": "unboxing",
+        "name": "Kutu Açılışı",
+        "mode": "flf2v",
+        "first": "{{first}}",
+        "last": "{{last}}",
+        "duration_s": "{{duration_s}}",
+        "prompt": "Natural unboxing sequence of {{product}}. Two realistic human hands enter calmly from the bottom edge, grip the box lid gently, and lift it straight up and off to reveal the pristine product inside. Authentic skin texture, natural nails, completely stable tabletop.",
+        "sound": "overall_soundscape: Quiet sunlit room ambience, crisp cardboard lid slide and gentle paper rustle.\nnon_diegetic_music: N/A"
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "name": "infinitetalk",
+  "display_name": "InfiniteTalk (UGC Avatar & Dudak Senkronu)",
+  "license": {
+    "name": "Apache-2.0",
+    "url": "https://huggingface.co/MeiGen-AI/InfiniteTalk",
+    "warning": "",
+    "note": "Tamamen açık kaynak Apache-2.0 (MeiGen-AI InfiniteTalk + Wan 2.1 I2V). Tek bir sunucu/model fotoğrafı ve ses dosyasından (Türkçe/İngilizce) doğal mimikli, dudak senkronlu 30 saniyeye kadar UGC reklam videosu üretir."
+  },
+  "gated": false,
+  "capabilities": ["i2v"],
+  "audio": true,
+  "constraints": {
+    "fps": 16,
+    "dim_multiple": 16,
+    "frame_base": 1,
+    "frame_step": 4,
+    "min_frames": 17,
+    "max_frames": 481,
+    "default_frames": 81
+  },
+  "defaults": {
+    "seed": 42,
+    "steps": 6,
+    "cfg": 1.0,
+    "shift": 5.0,
+    "preset": "fast",
+    "negative": "blurry, distorted mouth, unnatural teeth, stiff head, static face, low quality, artifacts, watermark"
+  },
+  "presets": {
+    "i2v": {
+      "fast": {"steps": 6, "cfg": 1.0, "shift": 5.0, "lora": true},
+      "full": {"steps": 24, "cfg": 3.5, "shift": 5.0, "lora": false}
+    }
+  },
+  "components": [
+    {
+      "id": "infinitetalk_single",
+      "ready": true,
+      "default": true,
+      "core": true,
+      "gb": 19.5,
+      "modes": ["i2v"],
+      "label": "InfiniteTalk Tek Konuşmacı (Ana Model)",
+      "what": "Tek bir portre/sunucu karesini ses dosyasına göre dudak, mimik ve baş hareketiyle canlandırır.",
+      "when": "TikTok, Reels ve Etsy UGC ürün tanıtım videoları için."
+    },
+    {
+      "id": "lightx2v",
+      "ready": true,
+      "default": true,
+      "gb": 0.7,
+      "presets": ["fast"],
+      "label": "Hızlı UGC (LightX2V 6 adım)",
+      "what": "24 adım yerine 6 adımda ~4x hızlı dudak senkronu üretir.",
+      "when": "Hızlı A/B reklam ve sosyal medya kancaları için."
+    }
+  ],
+  "shared_gb": 8.0,
+  "require": {"min_vram_gb": 24, "min_ram_gb": 30, "disk_margin_gb": 25},
+  "limits": {"job_timeout_s": 5400, "stall_s": 1200},
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": ["librosa", "soundfile"],
+    "optional_pip": ["sageattention"],
+    "custom_nodes": [
+      {"url": "https://github.com/kijai/ComfyUI-WanVideoWrapper", "requirements": true},
+      {"url": "https://github.com/kijai/ComfyUI-KJNodes", "requirements": true}
+    ]
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {"sageattention": ["--use-sage-attention"]},
+    "ready_node": "MultiTalkModelLoader",
+    "port": 8188
+  },
+  "draft_preset": "fast",
+  "default_profile": {"24": "fp8", "40": "fp8", "80": "fp8"},
+  "profiles": {
+    "fp8": {
+      "note": "InfiniteTalk Single + Wan 2.1 I2V 480P FP8 (Kijai/WanVideo_comfy). L4 24GB ve A100 40/80GB uyumlu.",
+      "repo": "Kijai/WanVideo_comfy",
+      "weights": {
+        "unet": "Wan2_1-I2V-14B-480P_fp8_e4m3fn.safetensors",
+        "multitalk": "InfiniteTalk/Wan2_1-InfiniTetalk-Single_fp16.safetensors",
+        "clip": "umt5-xxl-enc-fp8_e4m3fn.safetensors",
+        "vae": "Wan2_1_VAE_bf16.safetensors",
+        "clip_vision": "open-clip-xlm-roberta-large-vit-huge-14_visual_fp16.safetensors",
+        "lora": "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors"
+      },
+      "files": [
+        {
+          "path": "Wan2_1-I2V-14B-480P_fp8_e4m3fn.safetensors",
+          "dest": "diffusion_models/Wan2_1-I2V-14B-480P_fp8_e4m3fn.safetensors",
+          "bytes": 14600000000
+        },
+        {
+          "path": "InfiniteTalk/Wan2_1-InfiniTetalk-Single_fp16.safetensors",
+          "dest": "diffusion_models/InfiniteTalk/Wan2_1-InfiniTetalk-Single_fp16.safetensors",
+          "bytes": 5200000000
+        },
+        {
+          "path": "umt5-xxl-enc-fp8_e4m3fn.safetensors",
+          "dest": "text_encoders/umt5-xxl-enc-fp8_e4m3fn.safetensors",
+          "bytes": 6735000000
+        },
+        {
+          "path": "Wan2_1_VAE_bf16.safetensors",
+          "dest": "vae/Wan2_1_VAE_bf16.safetensors",
+          "bytes": 254000000
+        },
+        {
+          "path": "open-clip-xlm-roberta-large-vit-huge-14_visual_fp16.safetensors",
+          "dest": "clip_vision/open-clip-xlm-roberta-large-vit-huge-14_visual_fp16.safetensors",
+          "bytes": 1260000000
+        }
+      ],
+      "lora_files": [
+        {
+          "path": "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+          "dest": "loras/Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+          "bytes": 738000000
+        }
+      ]
+    }
+  }
+}

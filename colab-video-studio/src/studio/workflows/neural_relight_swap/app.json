@@ -1,0 +1,34 @@
+{
+  "id": "neural_relight_swap",
+  "order": 14,
+  "name": "Nöral Yeniden Aydınlatma (Qwen Relight)",
+  "category": "relight",
+  "badge": "Qwen Relight",
+  "kind": "photo",
+  "gpu": "L4 / A100",
+  "est_cu": 0.12,
+  "motion_id": "locked_timelapse",
+  "description": "Mevcut fotoğrafın geometrisini ve baskısını bozmadan ışığı bambaşka bir stüdyo veya gün saatine çevirir.",
+  "inputs": [
+    {"key": "image", "label": "Kaynak Fotoğraf", "type": "image", "required": true},
+    {"key": "lighting", "label": "Hedef Işık Atmosferi", "type": "select", "options": [
+      "warm late-afternoon golden hour sunlight casting soft diagonal amber shadows and rim highlights",
+      "dramatic dark-luxury chiaroscuro studio key light against deep moody shadows",
+      "crisp cool-warm morning window daylight from the left with soft grounded contact shadows",
+      "cozy warm amber tungsten table lamp glow in an intimate evening interior",
+      "balanced neutral commercial studio softbox lighting with zero harsh glare"
+    ], "default": "warm late-afternoon golden hour sunlight casting soft diagonal amber shadows and rim highlights"}
+  ],
+  "recipe": {
+    "type": "photos",
+    "items": [
+      {
+        "id_prefix": "relight_neural",
+        "name": "Nöral Işık Değişimi",
+        "layout": "{{image}}",
+        "edit_mode": "relight",
+        "prompt": "Relight the photograph in <ref_image_0> using {{lighting}} while keeping the subject pose, geometry, printed artwork, and exact object positions completely unchanged."
+      }
+    ]
+  }
+}

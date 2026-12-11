@@ -1,0 +1,32 @@
+{
+  "id": "flatlay_to_3d_reveal",
+  "order": 12,
+  "name": "Tepeden 3D Vinç Açılışı (Crane Reveal)",
+  "category": "cinema",
+  "badge": "3D Kilitli Sinema",
+  "kind": "pipeline",
+  "gpu": "T4 + A100",
+  "est_cu": 0.9,
+  "motion_id": "crane_up",
+  "description": "Blender 3D sahnesine vinç/spiral kamera hareketi ekleyip 4-pass derinlik + maske + ürün kilidiyle epik açılış planı kurar.",
+  "director": {
+    "camera_body": "modern_cinema",
+    "lens": "anamorphic",
+    "aperture": "f2_8",
+    "lighting": "golden_hour",
+    "pacing": "single_shot",
+    "motion": "crane_up"
+  },
+  "inputs": [
+    {"key": "scene", "label": "Blender Sahnesi (.blend)", "type": "scene", "required": true},
+    {"key": "ref", "label": "Görünüm Referans Fotoğrafı (opsiyonel)", "type": "image", "required": false},
+    {"key": "protect", "label": "Korunacak Nesneler (virgülle)", "type": "text", "default": "URUN"},
+    {"key": "camera_preset", "label": "3D Kamera Hareketi", "type": "select", "options": ["crane_up", "crane_down", "topdown_spiral", "hero_reveal"], "default": "crane_up"},
+    {"key": "product", "label": "Ortam Tarifi", "type": "text", "default": "the handcrafted product on a warm sunlit oak table surrounded by linen books and soft ceramic decor"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "render_and_shot",
+    "prompt": "Sweeping theatrical reveal of {{product}}, rising smoothly in an unbroken cinematic arc with warm directional sunlight, subtle oval bokeh on background props, and rich authentic wood and print detail."
+  }
+}

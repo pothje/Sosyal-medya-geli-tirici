@@ -1,0 +1,80 @@
+{
+  "project": "asset_sheets_clean_v1",
+  "model": "flux3_klein",
+  "width": 1344,
+  "height": 896,
+  "notes": "Temiz, birbirinden ayrıştırılmış _library varlık paketleri (Higgsfield-uyarlı): (1) Elena 3-panelli nötr #DCDCDC boş-elli turnaround (slice_asset_sheets.py ile 3 tekil PNG'ye bölünür) + 3/4 sıcak gülümseme, (2) 3 açılı %100 BOŞ Ceviz Masa & Yılbaşı Salonu (Empty Plate — zincirli tutarlılık), (3) Nötr zeminde izole Yılbaşı Knolling Prop Kiti.",
+  "defaults": {
+    "seed": 4101
+  },
+  "renders": [],
+  "shots": [],
+  "photos": [
+    {
+      "id": "01_elena_3panel_turnaround",
+      "name": "01 Elena — 3-Panel Nötr Stüdyo Turnaround (Kırpılacak)",
+      "layout": "04_assets/references/elena_face_seed.png",
+      "refs": [],
+      "seed": 4101,
+      "megapixels": 2.0,
+      "upscale": 2.0,
+      "prompt": "Character reference turnaround sheet of one woman in her late 20s, faithfully preserving the exact facial structure, warm hazel eyes, natural eyebrows, warm skin tone, and wavy chestnut-brown hair with honey highlights of <ref_image_0>. Three equal vertical panels arranged side by side on a completely flat, solid neutral light-gray (#DCDCDC) seamless studio backdrop separated by thin crisp dark vertical lines, lit by even shadowless softbox studio lighting. Left panel: full-body front view from head to toe including clean cream ankle boots, standing straight in a relaxed natural posture with empty open hands resting calmly at her sides, wearing a chunky cream cable-knit wool sweater and classic medium-blue jeans. Center panel: full-body rear back view from head to toe matching exact height, long wavy chestnut hair flowing down her back, identical cream cable-knit sweater weave, blue jeans, and boots with empty hands at her sides. Right panel: sharp close-up headshot centered on her face with entire head and all hair comfortably inside the frame, realistic natural skin pores and fine hair strands, calm gentle neutral expression looking straight into the lens."
+    },
+    {
+      "id": "02_elena_3quarter_smile",
+      "name": "02 Elena — Nötr Stüdyo 3/4 Sıcak Gülümseme (Boş Eller)",
+      "layout": "04_assets/keyframes/01_elena_3panel_turnaround.png",
+      "refs": [
+        "04_assets/references/elena_face_seed.png"
+      ],
+      "seed": 4102,
+      "megapixels": 2.0,
+      "upscale": 2.0,
+      "prompt": "Single clean medium-closeup studio portrait of the exact woman from <ref_image_0> and <ref_image_1> against a flat solid neutral light-gray (#DCDCDC) seamless studio backdrop with even soft shadowless studio lighting. Framed from mid-torso up in a natural three-quarter angle turned slightly toward camera-right while making warm direct eye contact with a genuine, radiant closed-to-gentle open smile. Wearing the exact chunky cream cable-knit wool sweater, with both empty hands resting naturally relaxed down below the frame edge. Crisp medium-format 85mm lens portrait realism, natural skin texture, fine hair strands."
+    },
+    {
+      "id": "03_env_walnut_wide_empty",
+      "name": "03 Boş Mekân (Empty Plate) — Geniş Ceviz Masa & Yılbaşı Salonu",
+      "layout": null,
+      "refs": [],
+      "seed": 4103,
+      "megapixels": 2.0,
+      "upscale": 2.0,
+      "prompt": "Empty architectural interior photograph of a cozy heirloom holiday living and dining room ready as a clean film set. In the foreground stands a wide oiled dark-walnut wooden dining table with a completely clear, bare, empty open tabletop surface showing rich natural walnut wood grain across its entire span. Along the left wall, a tall sunlit window draped in sheer oatmeal linen curtains pours soft golden late-afternoon winter sunlight diagonally across the empty table. In the softly out-of-focus background stands a warm glowing Christmas tree decorated with soft golden fairy lights, matte burgundy and antique brass ornaments beside a plush oatmeal-linen sofa and cream limewash plaster walls with a built-in dark wood bookshelf. Completely empty, peaceful room prepared for product staging. Shot on medium-format digital camera, 50mm lens, soft golden late-afternoon winter window light entering from the left casting gentle warm shadows to the right, rich oiled dark walnut wood, warm cream limewash plaster walls, oatmeal linen, subtle natural photographic film grain, authentic matte-satin physical textures."
+    },
+    {
+      "id": "04_env_walnut_table_45_empty",
+      "name": "04 Boş Mekân (Empty Plate) — 45° Boş Ceviz Masa Yüzeyi",
+      "layout": null,
+      "refs": [
+        "04_assets/keyframes/03_env_walnut_wide_empty.png"
+      ],
+      "seed": 4104,
+      "megapixels": 2.0,
+      "upscale": 2.0,
+      "prompt": "High three-quarter 45-degree tabletop photograph inside the exact sunlit holiday living room of <ref_image_0>, keeping the identical oiled dark-walnut wooden dining table grain, warm cream limewash walls, left-side window daylight direction, and creamy golden Christmas tree fairy-light bokeh in the upper background. The entire central dark-walnut tabletop surface is completely open, smooth, bare, and unobstructed with rich warm timber texture and soft diagonal afternoon sunbeams ready to stage any tabletop product. Shot on medium-format digital camera, 50mm lens, soft golden late-afternoon winter window light entering from the left casting gentle warm shadows to the right, rich oiled dark walnut wood, warm cream limewash plaster walls, oatmeal linen, subtle natural photographic film grain, authentic matte-satin physical textures."
+    },
+    {
+      "id": "05_env_walnut_table_90_empty",
+      "name": "05 Boş Mekân (Empty Plate) — 90° Tepeden Boş Ceviz Masa",
+      "layout": null,
+      "refs": [
+        "04_assets/keyframes/04_env_walnut_table_45_empty.png"
+      ],
+      "seed": 4105,
+      "megapixels": 2.0,
+      "upscale": 2.0,
+      "prompt": "Direct 90-degree overhead flat-lay photograph of the exact oiled dark-walnut wooden dining tabletop from <ref_image_0>, preserving the identical warm walnut wood planks, subtle matte-satin grain sheen, and soft golden late-afternoon window sunlight entering gently from the left. The entire wooden tabletop fills the frame completely edge to edge as a clean, bare, open surface ready for overhead flat-lay product staging. Shot on medium-format digital camera, 50mm lens, soft golden late-afternoon winter window light entering from the left casting gentle warm shadows to the right, rich oiled dark walnut wood, warm cream limewash plaster walls, oatmeal linen, subtle natural photographic film grain, authentic matte-satin physical textures."
+    },
+    {
+      "id": "06_prop_holiday_knolling_kit",
+      "name": "06 İzole Prop Kiti (Knolling) — Yılbaşı Masa Dekor Seti",
+      "layout": null,
+      "refs": [],
+      "seed": 4106,
+      "megapixels": 2.0,
+      "upscale": 2.0,
+      "prompt": "Clean commercial product knolling reference sheet on a completely flat, solid neutral light-gray (#DCDCDC) seamless studio backdrop with soft even studio lighting and delicate grounded contact shadows beneath each item. Five boutique holiday tabletop props arranged neatly in a spaced row in true relative physical scale without touching each other: (1) a speckled cream stoneware ceramic mug filled with rich hot cocoa and two cinnamon sticks, (2) a small turned antique brass candlestick holder with an ivory taper candle, (3) a wooden spool wrapped with deep burgundy satin ribbon, (4) vintage brass ribbon scissors, and (5) a fresh evergreen pine sprig dotted with glossy red winter berries. Crisp 85mm studio macro focus, authentic matte stoneware, aged brass, silk satin, and organic pine textures."
+    }
+  ]
+}

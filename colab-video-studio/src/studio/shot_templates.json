@@ -1,0 +1,92 @@
+[
+  {
+    "id": "hero",
+    "label": "Hero (tepeden, ışık süzülmesi)",
+    "what": "Ürünün tamamı tepeden görünür; kamera çok yavaş yaklaşır, ışık yüzeyde gezinir.",
+    "mode": "i2v",
+    "needs": "İlk kare: ürünün tepeden görünüşü.",
+    "prompt": "Top-down flat-lay of {product} resting flat on a solid matte oak desk. The camera holds a locked top-down angle and pushes in very slowly and smoothly while natural morning window light sweeps gently from left to right across the surface, catching subtle paper grain and beveled edges. Shot on 50mm lens at f/4, calm natural color temperature, every piece remains completely still and flat on the desk.",
+    "sound": "overall_soundscape: Quiet indoor room ambience with soft morning silence.\nnon_diegetic_music: Soft warm acoustic guitar, low volume."
+  },
+  {
+    "id": "unboxing",
+    "label": "Kutu açılışı",
+    "what": "İki el kutunun kapağını kaldırır ve içindekini gösterir.",
+    "mode": "flf2v",
+    "needs": "İlk kare: kapalı kutu. Son kare: kapak kalkmış, içi görünüyor.",
+    "prompt": "{product} rests on a warm matte oak table near a window. Two natural human hands enter smoothly from the bottom of the frame, grip the box edges gently, and lift the lid straight up and off to reveal the contents inside. The camera holds a steady three-quarter angle on a 50mm lens with soft depth of field; diffused window light from the left and warm indoor fill from the right, realistic skin texture and natural nails.",
+    "sound": "overall_soundscape: Quiet room ambience, the crisp cardboard slide and lift of a box lid, a light paper rustle.\nnon_diegetic_music: N/A"
+  },
+  {
+    "id": "hand_place",
+    "label": "El yerleştirir",
+    "what": "Tek bir el son parçayı yerine koyar; en ikna edici 'gerçek ürün' sahnesi.",
+    "mode": "flf2v",
+    "needs": "İlk kare: bir parça eksik, parça yanında duruyor. Son kare: tamamlanmış.",
+    "prompt": "Close-up of {product}, nearly complete, with one empty gap and the matching loose piece lying flat beside it on the table. A single natural human hand enters calmly from the right, picks up the loose piece between thumb and forefinger, aligns it over the gap and presses it gently until it seats flush. Steady close three-quarter 85mm camera angle with shallow depth of field, warm side window light, realistic skin texture, nothing floats and all other pieces stay completely flat.",
+    "sound": "overall_soundscape: Quiet cozy room tone, a soft tactile cardboard click as the final piece seats into place.\nnon_diegetic_music: N/A"
+  },
+  {
+    "id": "macro",
+    "label": "Makro doku",
+    "what": "Yüzeyin çok yakın çekimi; malzeme ve baskı kalitesini gösterir.",
+    "mode": "i2v",
+    "needs": "İlk kare: yüzeyin yakın, alçak açılı görünüşü.",
+    "prompt": "Intimate macro close-up gliding slowly left to right across the surface of {product}, low raking morning window light catching the matte print texture and finely cut edges. Smooth slow dolly tracking shot on an 85mm macro lens with shallow depth of field; tiny natural dust motes drift softly in the sunlight, natural unretouched colors, everything on the table stays completely motionless.",
+    "sound": "overall_soundscape: Quiet indoor morning ambience with gentle natural stillness.\nnon_diegetic_music: N/A"
+  },
+  {
+    "id": "wide",
+    "label": "Geniş ortam",
+    "what": "Ürün yaşam alanında; kamera yavaşça çevresinde döner.",
+    "mode": "i2v",
+    "needs": "İlk kare: ürün masada, çevresi görünür.",
+    "prompt": "{product} rests flat on a walnut coffee table in a calm lived-in living room in late afternoon, a matte ceramic mug and folded knit throw nearby. The camera glides slowly in a gentle small arc keeping the product centered; soft daylight filters through sheer curtains, 35mm lens at f/2.8 with warm natural shadows, authentic muted tones, all objects remain stationary on the table.",
+    "sound": "overall_soundscape: Soft living room ambience with faint distant outdoor breeze.\nnon_diegetic_music: Gentle warm acoustic guitar, sparse and quiet."
+  },
+  {
+    "id": "layout",
+    "label": "Blender'dan (kontrol videosu)",
+    "what": "Kamera ve hareket Blender graybox / derinlik videosundan gelir; prompt yalnız görünümü anlatır.",
+    "mode": "control",
+    "needs": "Kontrol videosu (Blender). LTX'te ayrıca ilk kare referansı zorunlu.",
+    "prompt": "{product} on a solid matte oak table in a warm sunlit room, matte stoneware mug, stack of linen-bound books and a small potted plant nearby, soft directional daylight from a side window, natural wood grain and authentic shadows, 50mm lens with gentle depth of field.",
+    "sound": "overall_soundscape: Quiet indoor room tone.\nnon_diegetic_music: Soft warm acoustic guitar, low volume."
+  },
+  {
+    "id": "crash_zoom",
+    "label": "Crash-Zoom (Reels Hook)",
+    "what": "İlk 1.5 saniyede ürüne hızla yaklaşıp keskin dokuda kilitlenir; sosyal medya açılış kancası.",
+    "mode": "i2v",
+    "needs": "İlk kare: ürünün net vitrin fotoğrafı.",
+    "prompt": "High-energy commercial reveal of {product} centered on a styled matte tabletop. The camera executes a punchy rapid cinematic crash-zoom surging smoothly into the hero subject during the first second, then locks into crisp steady detail as subtle rim light gleams across the edges. Shot on modern cinema camera with 35mm prime lens at f/2.8, sharp print fidelity, zero object drift.",
+    "sound": "overall_soundscape: Subtle crisp cinematic whoosh into quiet studio room ambience.\nnon_diegetic_music: Modern minimal percussive commercial beat, low volume."
+  },
+  {
+    "id": "orbit_360",
+    "label": "360° Ürün Yörüngesi",
+    "what": "Ürün merkezde sabit dururken kamera çevresinde zarif dairesel vitrin turu atar.",
+    "mode": "i2v",
+    "needs": "İlk kare: ürünün 3/4 açılı fotoğrafı (veya Blender orbit_360 kontrol videosu).",
+    "prompt": "Continuous smooth orbital showcase revolving around {product} resting flat on a warm natural wood table. Soft directional daylight and subtle rim highlights glide steadily across the matte surface as the camera curves gracefully around the subject on an 85mm cinema lens at f/2.8, silky parallax across soft background props, product remains completely stationary.",
+    "sound": "overall_soundscape: Calm indoor studio ambience.\nnon_diegetic_music: Warm minimal ambient piano and cello swell."
+  },
+  {
+    "id": "crane_reveal",
+    "label": "Vinç Yükselişi (Crane Up)",
+    "what": "Yakın masa hizasından yukarı doğru yükselerek tüm yaşam alanını sinematik biçimde açar.",
+    "mode": "i2v",
+    "needs": "İlk kare: ürünün alçak/3/4 açılı fotoğrafı.",
+    "prompt": "Cinematic crane-up shot starting close to {product} at tabletop level and rising smoothly upward into an elevated wide framing that reveals the warm sunlit interior and surrounding lifestyle props. Shot on 35mm Kodak film with anamorphic cinema lens at f/2.8, natural golden window light, organic subtle film grain, completely grounded objects.",
+    "sound": "overall_soundscape: Gentle airy morning room tone.\nnon_diegetic_music: Uplifting warm acoustic strings, soft and airy."
+  },
+  {
+    "id": "day_to_night",
+    "label": "Gündüzden Geceye Işık Geçişi",
+    "what": "Sabit kamera üzerinde gün ışığı sıcak akşam lambasına dönüşür.",
+    "mode": "i2v",
+    "needs": "İlk kare: gün ışığında ürün fotoğrafı.",
+    "prompt": "Tripod-locked static camera framed cleanly on {product} resting on a solid oak table. Natural afternoon window sunlight gradually shifts into rich golden hour and transitions smoothly into a cozy evening atmosphere illuminated by a warm amber bedside lamp, shadows lengthening softly across the wood grain while the product remains completely motionless.",
+    "sound": "overall_soundscape: Soft peaceful evening room ambience.\nnon_diegetic_music: Warm lo-fi acoustic chords, very quiet."
+  }
+]

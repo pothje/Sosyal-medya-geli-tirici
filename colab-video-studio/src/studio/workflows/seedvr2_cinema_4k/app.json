@@ -1,0 +1,109 @@
+{
+  "id": "seedvr2_cinema_4k",
+  "name": "Sinema 4K 15 sn Vitrin (SeedVR2)",
+  "category": "cinema",
+  "order": 16,
+  "badge": "SeedVR2 4K",
+  "description": "3 ardışık sinematik çekimi ARRI/Anamorphic optik ve otomatik SeedVR2 2× AI Difüzyon 4K büyütme ön ayarıyla kurar.",
+  "est_cu": 3.5,
+  "inputs": [
+    {
+      "key": "image",
+      "label": "Ürün Ana Görseli",
+      "type": "image",
+      "required": true
+    },
+    {
+      "key": "product",
+      "label": "Ürün & Sahne Tarifi",
+      "type": "text",
+      "required": true,
+      "default": "handcrafted luxury wooden centerpiece on warm travertine stone"
+    },
+    {
+      "key": "upscale",
+      "label": "SeedVR2 Büyütme Çarpanı",
+      "type": "select",
+      "default": "2.0",
+      "options": ["2.0", "3.0", "4.0"]
+    }
+  ],
+  "recipe": {
+    "type": "shots",
+    "model": "ltx25",
+    "items": [
+      {
+        "id_prefix": "cine4k_01",
+        "name": "4K · 01 Sinematik Açılış",
+        "mode": "i2v",
+        "first": "{{image}}",
+        "duration_s": 5,
+        "director": {
+          "camera_body": "modern_cinema",
+          "lens": "anamorphic",
+          "aperture": "f2_8",
+          "lighting": "golden_hour",
+          "motion": "dolly_in",
+          "pacing": "single_shot"
+        },
+        "prompt": "Luxury commercial establishing shot slowly dollying toward {{product}}, sculpted golden light, razor sharp texture fidelity.",
+        "sound": "Warm cinematic cello swell and subtle ambient room shimmer.",
+        "post": {
+          "upscaler": "seedvr2",
+          "upscale": "{{upscale}}",
+          "seedvr2_model": "3b_fp8",
+          "seedvr2_batch": 5,
+          "color_grade": "cinematic_film"
+        }
+      },
+      {
+        "id_prefix": "cine4k_02",
+        "name": "4K · 02 Makro Doku",
+        "mode": "i2v",
+        "first": "{{image}}",
+        "duration_s": 5,
+        "director": {
+          "camera_body": "macro_studio",
+          "lens": "100mm_macro",
+          "aperture": "f1_4",
+          "lighting": "chiaroscuro",
+          "motion": "macro_sweep",
+          "pacing": "calm"
+        },
+        "prompt": "Ultra-detailed macro glide across the artisanal craftsmanship and edges of {{product}}, rich specular micro-highlights.",
+        "sound": "Delicate tactile harmonic chime and warm acoustic resonance.",
+        "post": {
+          "upscaler": "seedvr2",
+          "upscale": "{{upscale}}",
+          "seedvr2_model": "3b_fp8",
+          "seedvr2_batch": 5,
+          "color_grade": "cinematic_film"
+        }
+      },
+      {
+        "id_prefix": "cine4k_03",
+        "name": "4K · 03 360° Hero Final",
+        "mode": "i2v",
+        "first": "{{image}}",
+        "duration_s": 5,
+        "director": {
+          "camera_body": "modern_cinema",
+          "lens": "50mm_natural",
+          "aperture": "f4",
+          "lighting": "studio_softbox",
+          "motion": "orbit_360",
+          "pacing": "single_shot"
+        },
+        "prompt": "Iconic 360-degree studio hero orbit around {{product}}, balanced highlights, pristine silhouette and brand-ready framing.",
+        "sound": "Resonant piano resolve fading gently.",
+        "post": {
+          "upscaler": "seedvr2",
+          "upscale": "{{upscale}}",
+          "seedvr2_model": "3b_fp8",
+          "seedvr2_batch": 5,
+          "color_grade": "cinematic_film"
+        }
+      }
+    ]
+  }
+}

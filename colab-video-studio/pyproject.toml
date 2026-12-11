@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "colab-video-studio"
+version = "0.1.0"
+description = "Colab'da AI video modelleriyle cok-shot video ureten motor"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.6", "google-colab-cli>=0.8", "keyring>=24", "pillow>=10", "numpy>=1.26", "scipy>=1.12"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+desktop = ["pyinstaller>=6"]
+
+[project.scripts]
+studio = "studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+studio = ["adapters/*/manifest.json", "assets/ir/*.wav", "assets/ir/*.txt", "blender/*.py", "claude/*.md", "skills/*/*.md", "shot_templates.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,41 @@
+{
+  "id": "hand_placement_hero",
+  "order": 10,
+  "name": "İnsan Eli Etkileşimi (Son Parça)",
+  "category": "product",
+  "badge": "Yüksek Dönüşüm",
+  "kind": "video",
+  "gpu": "A100",
+  "est_cu": 0.5,
+  "motion_id": "handheld_breathe",
+  "description": "Bir insan elinin son parçayı yerine oturttuğu veya ürünü nazikçe yerleştirdiği, en yüksek güven veren 'gerçek ürün' çekimi.",
+  "director": {
+    "camera_body": "handheld_doc",
+    "lens": "85mm_portrait",
+    "aperture": "f2_8",
+    "lighting": "window_diffused",
+    "pacing": "calm",
+    "motion": "handheld_breathe"
+  },
+  "inputs": [
+    {"key": "first", "label": "İlk Kare (Eksik Parça / Hazır)", "type": "image", "required": true},
+    {"key": "last", "label": "Son Kare (Tamamlanmış)", "type": "image", "required": true},
+    {"key": "product", "label": "Ürün Tarifi", "type": "text", "default": "the nearly complete handcrafted puzzle on a warm oak desk with one loose piece beside the gap"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "shots",
+    "items": [
+      {
+        "id_prefix": "hand_place",
+        "name": "El Yerleştirme",
+        "mode": "flf2v",
+        "first": "{{first}}",
+        "last": "{{last}}",
+        "duration_s": "{{duration_s}}",
+        "prompt": "Intimate close-up of {{product}}. A single natural human hand enters calmly from the right, picks up the loose piece between thumb and forefinger, aligns it precisely over the gap and presses it gently until it seats flush. Realistic skin texture, natural fingers, nothing floats, all other pieces stay completely flat.",
+        "sound": "overall_soundscape: Quiet cozy indoor room ambience and a soft satisfying tactile cardboard click as the piece seats flush.\nnon_diegetic_music: N/A"
+      }
+    ]
+  }
+}

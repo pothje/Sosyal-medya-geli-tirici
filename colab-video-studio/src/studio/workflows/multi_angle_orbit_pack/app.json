@@ -1,0 +1,49 @@
+{
+  "id": "multi_angle_orbit_pack",
+  "order": 13,
+  "name": "Tek Fotoğraftan 4 Kamera Açısı",
+  "category": "relight",
+  "badge": "Qwen Multi-Angle",
+  "kind": "photo",
+  "gpu": "L4 / A100",
+  "est_cu": 0.35,
+  "motion_id": "orbit_360",
+  "description": "Tek bir 2D ürün veya karakter fotoğrafından 3D model olmadan Sol 45°, Sağ 45°, Tepeden ve Makro yakın açı kareleri üretir.",
+  "inputs": [
+    {"key": "image", "label": "Kaynak Fotoğraf", "type": "image", "required": true},
+    {"key": "extra", "label": "Ek Not (opsiyonel)", "type": "text", "default": ""}
+  ],
+  "recipe": {
+    "type": "photos",
+    "items": [
+      {
+        "id_prefix": "angle_left45",
+        "name": "Açı 1 · Sol 45°",
+        "layout": "{{image}}",
+        "edit_mode": "multi_angle",
+        "prompt": "<mva> Rotate the camera 45 degrees to the left around the subject in <ref_image_0>, clean three-quarter left view, eye-level perspective. Keep exact artwork, materials, colors, and proportions consistent. {{extra}}"
+      },
+      {
+        "id_prefix": "angle_right45",
+        "name": "Açı 2 · Sağ 45°",
+        "layout": "{{image}}",
+        "edit_mode": "multi_angle",
+        "prompt": "<mva> Rotate the camera 45 degrees to the right around the subject in <ref_image_0>, clean three-quarter right view, eye-level perspective. Keep exact artwork, materials, colors, and proportions consistent. {{extra}}"
+      },
+      {
+        "id_prefix": "angle_topdown",
+        "name": "Açı 3 · Tepeden (90°)",
+        "layout": "{{image}}",
+        "edit_mode": "multi_angle",
+        "prompt": "<mva> Turn the camera to a crisp 90-degree overhead top-down flat-lay view of the subject in <ref_image_0>. Preserve exact layout, print details, and natural shadows. {{extra}}"
+      },
+      {
+        "id_prefix": "angle_macro",
+        "name": "Açı 4 · Makro Detay",
+        "layout": "{{image}}",
+        "edit_mode": "multi_angle",
+        "prompt": "<mva> Move the camera into an intimate close-up macro angle showing crisp surface grain, print fidelity, and finely cut edges of the subject in <ref_image_0>. {{extra}}"
+      }
+    ]
+  }
+}

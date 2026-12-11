@@ -1,0 +1,5 @@
+# Kod Linux VM'ine gonderiliyor: satir sonlari her yerde LF kalsin.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary

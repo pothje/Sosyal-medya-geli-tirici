@@ -1,0 +1,116 @@
+{
+  "name": "wan22",
+  "display_name": "Wan 2.2 (14B)",
+  "license": {
+    "name": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2",
+    "warning": ""
+  },
+  "capabilities": ["i2v", "flf2v", "control"],
+  "audio": false,
+  "constraints": {
+    "fps": 16,
+    "dim_multiple": 16,
+    "frame_base": 1,
+    "frame_step": 4,
+    "min_frames": 17,
+    "max_frames": 121,
+    "default_frames": 81
+  },
+  "defaults": {
+    "seed": 42,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "preset": "full",
+    "nag": 0.0,
+    "negative": "overexposed, oversaturated, blurry, low quality, worst quality, JPEG artifacts, distorted geometry, warped edges, deformed hands, extra fingers, fused fingers, mutated limbs, watermark, text overlay, subtitles, flickering, messy background"
+  },
+  "presets": {
+    "_comment": "Degerler ComfyUI resmi sablonlarindan: video_wan2_2_14B_i2v / _flf2v / _fun_control (2026-11-16).",
+    "i2v":     {"full": {"steps": 20, "cfg": 3.5, "split_step": 10, "shift": 5.0, "lora": false},
+                "fast": {"steps": 4,  "cfg": 1.0, "split_step": 2,  "shift": 5.0, "lora": true}},
+    "flf2v":   {"full": {"steps": 20, "cfg": 4.0, "split_step": 10, "shift": 8.0, "lora": false},
+                "fast": {"steps": 4,  "cfg": 1.0, "split_step": 2,  "shift": 5.0, "lora": true}},
+    "control": {"full": {"steps": 20, "cfg": 3.5, "split_step": 10, "shift": 8.0, "lora": false},
+                "fast": {"steps": 4,  "cfg": 1.0, "split_step": 2,  "shift": 8.0, "lora": true}}
+  },
+  "components": [
+    {"id": "i2v", "ready": true, "default": true, "gb": 28.6, "modes": ["i2v", "flf2v"],
+     "label": "Kareden videoya (ana model)",
+     "what": "Bir ilk kareden ya da ilk + son kareden video üretir. Ürün karesini canlandırmanın temel yolu.",
+     "when": "Hemen her projede açık kalır. Yalnız kontrol videosuyla çalışan bir projede kapatılabilir."},
+    {"id": "lightx2v", "ready": true, "default": true, "gb": 2.5, "presets": ["fast"],
+     "label": "Hızlı üretim (lightx2v, 4 adım)",
+     "what": "20 adım yerine 4 adımda üretir: klip başı yaklaşık 2,5 dakika (tam ayar: yaklaşık 12 dakika). Ayrıntı ve hareket biraz sadeleşir.",
+     "when": "Taslak, deneme ve sosyal medya içeriği için. Kapalıysa 'Hızlı' kalite seçeneği sunulmaz."},
+    {"id": "fun_control", "ready": true, "default": false, "gb": 28.6, "modes": ["control"],
+     "label": "Kontrol videosu (Fun Control)",
+     "what": "Blender'dan alınan derinlik / graybox videosundaki kamera ve hareketi izler; görünümü referans görselden alır.",
+     "when": "Kamera hareketini Blender'da sen belirlemek istiyorsan. Açıkken 'Kontrol videosu' modu kullanılabilir; ayrı bir 28,6 GB model iner."},
+    {"id": "fp16", "ready": false, "default": false, "gb": 57.2,
+     "label": "Tam hassasiyet (fp16, 80 GB kart)",
+     "what": "Sıkıştırılmamış ağırlıklar; ince dokuda biraz daha temiz sonuç verebilir.",
+     "when": "Yalnız 80 GB ekran kartında. Henüz bu programda denenmedi."}
+  ],
+  "shared_gb": 7.0,
+  "families": {"i2v": "i2v", "flf2v": "i2v", "control": "control"},
+  "require": {"min_vram_gb": 38, "min_ram_gb": 50, "disk_margin_gb": 20},
+  "limits": {"job_timeout_s": 5400, "stall_s": 1200},
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": ["sageattention"],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {"sageattention": ["--use-sage-attention"]},
+    "ready_node": "WanFirstLastFrameToVideo",
+    "port": 8188
+  },
+  "draft_preset": "fast",
+  "default_profile": {"40": "fp8", "80": "fp8"},
+  "profiles": {
+    "fp8": {
+      "note": "Resmi sablonlarin kullandigi fp8_scaled set. i2v ailesi 2026-11-16'da A100-80GB'de hizli ayarla dogrulandi.",
+      "repo": "Comfy-Org/Wan-2.2",
+      "weights": {
+        "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae": "wan_2.1_vae.safetensors",
+        "lora_high": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+        "lora_low": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+        "i2v": {"high": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+                "low": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors"},
+        "control": {"high": "wan2.2_fun_control_high_noise_14B_fp8_scaled.safetensors",
+                    "low": "wan2.2_fun_control_low_noise_14B_fp8_scaled.safetensors"}
+      },
+      "files": [
+        {"path": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+         "dest": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors", "bytes": 6735906897},
+        {"path": "split_files/vae/wan_2.1_vae.safetensors",
+         "dest": "vae/wan_2.1_vae.safetensors", "bytes": 253815318}
+      ],
+      "family_files": {
+        "i2v": [
+          {"path": "split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+           "dest": "diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors", "bytes": 14294742832},
+          {"path": "split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+           "dest": "diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors", "bytes": 14294742832}
+        ],
+        "control": [
+          {"path": "split_files/diffusion_models/wan2.2_fun_control_high_noise_14B_fp8_scaled.safetensors",
+           "dest": "diffusion_models/wan2.2_fun_control_high_noise_14B_fp8_scaled.safetensors", "bytes": 14296064656},
+          {"path": "split_files/diffusion_models/wan2.2_fun_control_low_noise_14B_fp8_scaled.safetensors",
+           "dest": "diffusion_models/wan2.2_fun_control_low_noise_14B_fp8_scaled.safetensors", "bytes": 14296064656}
+        ]
+      },
+      "lora_files": [
+        {"path": "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+         "dest": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors", "bytes": 1226977424},
+        {"path": "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+         "dest": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors", "bytes": 1226977424}
+      ]
+    }
+  }
+}

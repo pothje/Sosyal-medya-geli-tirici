@@ -1,0 +1,153 @@
+{
+  "name": "qwen_edit",
+  "kind": "photo",
+  "display_name": "Qwen-Image-Edit (Çoklu Açı & Işık)",
+  "license": {
+    "name": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit",
+    "warning": "",
+    "note": "Tamamen açık kaynak Apache-2.0 lisanslıdır (gated değil, ticari kullanıma açık). Tek 2D fotoğraftan çoklu kamera açısı (Multiple-Angles LoRA) ve nöral yeniden aydınlatma (Relight LoRA) destekler."
+  },
+  "gated": false,
+  "constraints": {
+    "dim_multiple": 16,
+    "max_refs": 3,
+    "min_megapixels": 0.5,
+    "max_megapixels": 2.5,
+    "default_megapixels": 1.0,
+    "max_upscale": 4
+  },
+  "defaults": {
+    "_comment": "Comfy-Org/Qwen-Image-Edit resmi ComfyUI cekirdek sablonu: ModelSamplingAuraFlow(shift=3.0) + CFGNorm + TextEncodeQwenImageEditPlus + KSampler(20 adim, cfg 2.5).",
+    "seed": 42,
+    "steps": 20,
+    "cfg": 2.5,
+    "shift": 3.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "negative": ""
+  },
+  "limits": {
+    "job_timeout_s": 1500,
+    "stall_s": 600
+  },
+  "require": {
+    "min_vram_gb": 20,
+    "min_ram_gb": 24,
+    "disk_margin_gb": 20
+  },
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": ["sageattention"],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {"sageattention": ["--use-sage-attention"]},
+    "ready_node": "TextEncodeQwenImageEditPlus",
+    "port": 8188
+  },
+  "default_profile": {
+    "24": "fp8",
+    "40": "fp8",
+    "80": "fp8"
+  },
+  "profiles": {
+    "fp8": {
+      "note": "Qwen-Image-Edit 2511 FP8 (L4 24 GB ve A100 40/80 GB uyumlu; Apache-2.0, HF sart kabulu gerekmez). Çoklu açı (Multiple-Angles LoRA) ve yeniden aydınlatma (Relight LoRA) isteğe bağlı iner.",
+      "repo": "Comfy-Org/Qwen-Image-Edit",
+      "require": {
+        "min_vram_gb": 20,
+        "min_ram_gb": 24,
+        "disk_margin_gb": 20
+      },
+      "weights": {
+        "unet": "qwen_image_edit_2511_fp8mixed.safetensors",
+        "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "vae": "qwen_image_vae.safetensors",
+        "multi_angle_lora": "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+        "relight_lora": "Qwen-Image-Edit-2509-Relight.safetensors",
+        "lightning_lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
+        "next_scene_lora": "next-scene_lora-v2-3000.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors",
+        "seedvr2_unet": "seedvr2_3b_int8_convrot.safetensors",
+        "seedvr2_vae": "seedvr2_ema_vae_fp16.safetensors"
+      },
+      "files": [
+        {
+          "path": "split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+          "dest": "diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+          "bytes": 20400000000
+        },
+        {
+          "repo": "Comfy-Org/Qwen-Image",
+          "path": "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "dest": "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "bytes": 9380000000
+        },
+        {
+          "repo": "Comfy-Org/Qwen-Image",
+          "path": "split_files/vae/qwen_image_vae.safetensors",
+          "dest": "vae/qwen_image_vae.safetensors",
+          "bytes": 254000000
+        }
+      ],
+      "multi_angle_files": [
+        {
+          "repo": "fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+          "path": "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+          "dest": "loras/qwen-image-edit-2511-multiple-angles-lora.safetensors",
+          "bytes": 295000000
+        }
+      ],
+      "relight_files": [
+        {
+          "repo": "Comfy-Org/Qwen-Image-Edit",
+          "path": "split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+          "dest": "loras/Qwen-Image-Edit-2509-Relight.safetensors",
+          "bytes": 295000000
+        }
+      ],
+      "lightning_files": [
+        {
+          "repo": "lightx2v/Qwen-Image-Lightning",
+          "path": "Qwen-Image-Edit-2509/Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
+          "dest": "loras/Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
+          "bytes": 849608296
+        }
+      ],
+      "next_scene_files": [
+        {
+          "repo": "lovis93/next-scene-qwen-image-lora-2509",
+          "path": "next-scene_lora-v2-3000.safetensors",
+          "dest": "loras/next-scene_lora-v2-3000.safetensors",
+          "bytes": 295146176
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ],
+      "seedvr2_upscale_files": [
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "dest": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+          "bytes": 3458259704
+        },
+        {
+          "repo": "Comfy-Org/SeedVR2",
+          "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "dest": "vae/seedvr2_ema_vae_fp16.safetensors",
+          "bytes": 501324814
+        }
+      ]
+    }
+  }
+}

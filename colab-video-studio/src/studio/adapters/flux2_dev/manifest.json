@@ -1,0 +1,91 @@
+{
+  "name": "flux2_dev",
+  "kind": "photo",
+  "display_name": "FLUX.2 dev",
+  "license": {
+    "name": "FLUX [dev] Non-Commercial License",
+    "url": "https://github.com/black-forest-labs/flux2/blob/main/model_licenses/LICENSE-FLUX-DEV",
+    "warning": "Modeli gelir getiren iş için çalıştırmak Black Forest Labs'ten ticari lisans gerektirir (madde 2(b), 4(a)).",
+    "note": "Çıktılar ticari amaçla kullanılabilir (madde 2(d)); ancak modelin kendisini ticari / üretim amacıyla çalıştırmak için ayrı lisans istenir: bfl.ai/licensing. Çıktı yayınlanmadan önce gözden geçirilmeli."
+  },
+  "gated": false,
+  "constraints": {
+    "dim_multiple": 16,
+    "max_refs": 6,
+    "min_megapixels": 0.5,
+    "max_megapixels": 4.0,
+    "default_megapixels": 2.0,
+    "max_upscale": 4
+  },
+  "defaults": {
+    "_comment": "Comfy-Org/workflow_templates image_flux2 (2026-11-19): Flux2Scheduler 20 adim, FluxGuidance 4, euler.",
+    "seed": 42,
+    "steps": 20,
+    "cfg": 4.0,
+    "sampler": "euler",
+    "scheduler": "flux2"
+  },
+  "limits": {
+    "job_timeout_s": 1200,
+    "stall_s": 600
+  },
+  "require": {
+    "min_vram_gb": 38,
+    "min_ram_gb": 48,
+    "disk_margin_gb": 20
+  },
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": ["sageattention"],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {"sageattention": ["--use-sage-attention"]},
+    "ready_node": "Flux2Scheduler",
+    "port": 8188
+  },
+  "default_profile": {
+    "40": "fp8mixed",
+    "80": "fp8mixed"
+  },
+  "profiles": {
+    "fp8mixed": {
+      "note": "Comfy-Org/flux2-dev: ana model fp8mixed (35 GB), metin kodlayici Mistral fp8 (18 GB). Depo acik. Henuz A100'de calistirilmadi.",
+      "repo": "Comfy-Org/flux2-dev",
+      "weights": {
+        "unet": "flux2_dev_fp8mixed.safetensors",
+        "clip": "mistral_3_small_flux2_fp8.safetensors",
+        "vae": "flux2-vae.safetensors",
+        "upscaler": "RealESRGAN_x4plus.safetensors"
+      },
+      "files": [
+        {
+          "path": "split_files/diffusion_models/flux2_dev_fp8mixed.safetensors",
+          "dest": "diffusion_models/flux2_dev_fp8mixed.safetensors",
+          "bytes": 35455599592
+        },
+        {
+          "path": "split_files/text_encoders/mistral_3_small_flux2_fp8.safetensors",
+          "dest": "text_encoders/mistral_3_small_flux2_fp8.safetensors",
+          "bytes": 18034640095
+        },
+        {
+          "path": "split_files/vae/flux2-vae.safetensors",
+          "dest": "vae/flux2-vae.safetensors",
+          "bytes": 336213556
+        }
+      ],
+      "upscale_files": [
+        {
+          "repo": "Comfy-Org/Real-ESRGAN_repackaged",
+          "path": "RealESRGAN_x4plus.safetensors",
+          "dest": "upscale_models/RealESRGAN_x4plus.safetensors",
+          "bytes": 66857836
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "studio_relight_pack",
+  "order": 4,
+  "name": "4 Farklı Işık Stüdyosu Seti",
+  "category": "relight",
+  "badge": "4 Fotoğraf",
+  "kind": "photo",
+  "gpu": "L4 / A100",
+  "est_cu": 0.35,
+  "motion_id": "locked_timelapse",
+  "description": "Tek bir yerleşim/ürün karesinden 4 farklı atmosferde (Sabah Pencere, Altın Saat, Lüks Karanlık, Temiz Stüdyo) ürün-kilitli fotoğraf serisi kurar.",
+  "inputs": [
+    {"key": "layout", "label": "Yerleşim / Ürün Fotoğrafı", "type": "image", "required": true},
+    {"key": "mask", "label": "Ürün Kilit Maskesi (opsiyonel)", "type": "image", "required": false},
+    {"key": "scene_desc", "label": "Masa / Ortam Tarifi", "type": "text", "default": "styled on a matte oak table with natural ceramics and linen fabric"}
+  ],
+  "recipe": {
+    "type": "photos",
+    "items": [
+      {
+        "id_prefix": "relight_morning",
+        "name": "Işık 1 · Sabah Pencere",
+        "layout": "{{layout}}",
+        "lock": ["{{mask}}"],
+        "denoise": 0.9,
+        "director": {"camera_body": "medium_format", "lens": "50mm_natural", "aperture": "f4", "lighting": "window_diffused"},
+        "prompt": "Natural morning editorial photograph arranged as in <ref_image_0>, {{scene_desc}}, crisp cool-warm morning daylight entering from the left window with soft realistic contact shadows."
+      },
+      {
+        "id_prefix": "relight_golden",
+        "name": "Işık 2 · Altın Saat",
+        "layout": "{{layout}}",
+        "lock": ["{{mask}}"],
+        "denoise": 0.9,
+        "director": {"camera_body": "film_35mm", "lens": "50mm_natural", "aperture": "f2_8", "lighting": "golden_hour"},
+        "prompt": "Warm late-afternoon golden hour photograph arranged as in <ref_image_0>, {{scene_desc}}, sunbeams and soft amber rim shadows stretching across the surface."
+      },
+      {
+        "id_prefix": "relight_luxury",
+        "name": "Işık 3 · Lüks Chiaroscuro",
+        "layout": "{{layout}}",
+        "lock": ["{{mask}}"],
+        "denoise": 0.92,
+        "director": {"camera_body": "modern_cinema", "lens": "85mm_portrait", "aperture": "f2_8", "lighting": "chiaroscuro"},
+        "prompt": "Dramatic dark-luxury editorial photograph arranged as in <ref_image_0>, {{scene_desc}}, sculpted key light against deep moody shadows and refined rich tones."
+      },
+      {
+        "id_prefix": "relight_studio",
+        "name": "Işık 4 · Temiz Katalog",
+        "layout": "{{layout}}",
+        "lock": ["{{mask}}"],
+        "denoise": 0.88,
+        "director": {"camera_body": "medium_format", "lens": "50mm_natural", "aperture": "f8", "lighting": "studio_softbox"},
+        "prompt": "Clean bright commercial catalog photograph arranged as in <ref_image_0>, {{scene_desc}}, even softbox studio lighting, neutral color accuracy and sharp edges."
+      }
+    ]
+  }
+}

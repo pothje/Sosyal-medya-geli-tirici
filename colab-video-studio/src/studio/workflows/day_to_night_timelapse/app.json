@@ -1,0 +1,39 @@
+{
+  "id": "day_to_night_timelapse",
+  "order": 11,
+  "name": "Gündüzden Geceye Işık Geçişi",
+  "category": "vfx",
+  "badge": "Timelapse VFX",
+  "kind": "video",
+  "gpu": "A100",
+  "est_cu": 0.4,
+  "motion_id": "locked_timelapse",
+  "description": "Sabit kamera üzerinde doğal öğleden sonra güneşinin sıcak altın saate ve samimi akşam lambasına aktığı hipnotik geçiş.",
+  "director": {
+    "camera_body": "film_35mm",
+    "lens": "50mm_natural",
+    "aperture": "f4",
+    "lighting": "golden_hour",
+    "pacing": "calm",
+    "motion": "locked_timelapse"
+  },
+  "inputs": [
+    {"key": "first", "label": "Gündüz Ürün Fotoğrafı", "type": "image", "required": true},
+    {"key": "product", "label": "Ürün & Masa Tarifi", "type": "text", "default": "the handcrafted product resting on a solid matte oak table near a window"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "shots",
+    "items": [
+      {
+        "id_prefix": "day_night",
+        "name": "Gündüz → Gece Geçişi",
+        "mode": "i2v",
+        "first": "{{first}}",
+        "duration_s": "{{duration_s}}",
+        "prompt": "Smooth atmospheric lighting timelapse over {{product}}. Crisp afternoon daylight shifts gracefully into warm golden hour sunbeams and deepens into a cozy twilight interior illuminated by a soft amber tungsten table lamp. Shadows stretch and rotate naturally while the product stays 100% motionless.",
+        "sound": "overall_soundscape: Soft peaceful evening indoor ambience transitioning gently into quiet night warmth.\nnon_diegetic_music: Soft warm lo-fi acoustic piano swell, very quiet."
+      }
+    ]
+  }
+}

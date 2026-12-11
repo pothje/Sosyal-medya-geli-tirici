@@ -1,0 +1,338 @@
+{
+  "name": "kandinsky6",
+  "display_name": "Kandinsky 6.0 Pro",
+  "license": {
+    "name": "MIT License",
+    "url": "https://github.com/kandinskylab/kandinsky-6/blob/main/LICENSE",
+    "warning": "",
+    "note": "Kandinsky 6.0 DiT çekirdek ağırlıkları ve ComfyUI kodları %100 MIT açık kaynaklıdır (ABD/AB/BK bölge yasağı yoktur). 44.1 kHz TOD ses çözücüsü CC BY-NC 4.0 lisanslıdır."
+  },
+  "gated": false,
+  "capabilities": [
+    "i2v",
+    "t2v"
+  ],
+  "audio": true,
+  "constraints": {
+    "fps": 24,
+    "dim_multiple": 16,
+    "min_side": 256,
+    "max_side": 864,
+    "max_pixels": 414720,
+    "frame_base": 1,
+    "frame_step": 4,
+    "min_frames": 17,
+    "max_frames": 241,
+    "default_frames": 121
+  },
+  "components": [
+    {
+      "id": "pro_distill",
+      "ready": true,
+      "default": true,
+      "core": true,
+      "gb": 35.0,
+      "modes": [
+        "i2v",
+        "t2v"
+      ],
+      "presets": [
+        "pro_distill"
+      ],
+      "label": "Kandinsky 6.0 Pro Distill (29B · INT8 ConvRot · 10 adım)",
+      "what": "29B parametreli Kandinsky 6.0 Pro DiT modelinin INT8 ConvRot sıkıştırmalı PiFlow (10 adım, CFG=1) sürümü: 44.1 kHz senkron ses + dudak senkronu (<S>...<E>) üretir.",
+      "when": "Her Kandinsky 6.0 projesinin ana motoru; A100 40GB/80GB üzerinde 18-20 GB VRAM ile bölge kısıtı olmadan çalışır."
+    },
+    {
+      "id": "lite_models",
+      "ready": true,
+      "default": true,
+      "gb": 3.8,
+      "presets": [
+        "lite_distill",
+        "lite_full"
+      ],
+      "label": "Kandinsky 6.0 Lite (3B · INT8 ConvRot · Hızlı Taslak)",
+      "what": "3B parametreli hızlı ve ekonomik Kandinsky 6.0 Lite INT8 ConvRot modelleri (10 adım PiFlow veya 50 adım tam CFG=5).",
+      "when": "Aynı projede ucuz/hızlı taslaklar veya B-roll sahneleri için shot kalitesini 'Lite Hızlı' seçtiğinizde yalnızca bu 3.8 GB ağırlık iner."
+    },
+    {
+      "id": "vsr2_fullhd",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 17.5,
+      "label": "Kandinsky VSR 2.0 (2-Adım Full-HD 1080p / 2K)",
+      "what": "Resmi MIT lisanslı Kandinsky 6.0 VSR 2.0 (kandinsky6-sr) ile taban 480×864 / 864×480 çıktıyı 2 adımda 2.25× ölçekleyip ses senkronunu koruyarak 1080p Full-HD yapar.",
+      "when": "Yüksek keskinlik gereken nihai teslimlerde açın (isteğe bağlı olarak sahne bazlı upscale_2k ile de kontrol edilir)."
+    },
+    {
+      "id": "beautifier",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 19.3,
+      "label": "Qwen3.5-9B Otomatik Prompt Zenginleştirici",
+      "what": "Kısa sahne ve ses tariflerini Qwen3.5-9B ile sinematik kamera/ışık ve <AUDCAP> ses tariflerine otomatik genişletir.",
+      "when": "Kendi ayrıntılı yönetmen prompt'unuzu yazıyorsanız kapalı bırakın (19.3 GB indirme tasarrufu); kısa fikirlerden otomatik genişletme isterseniz açın."
+    },
+    {
+      "id": "pro_full_bf16",
+      "ready": true,
+      "opt_in": true,
+      "default": false,
+      "gb": 69.7,
+      "presets": [
+        "pro_full"
+      ],
+      "label": "Kandinsky 6.0 Pro Tam BF16 (50 adım · CFG=5 + MagCache)",
+      "what": "Damıtılmamış 29B tam BF16 ağırlığı; 50 adım CFG=5 negatif yönlendirme ve resmi MagCache hızlandırmasıyla en yüksek sinema detayı (HF onayı gerekir).",
+      "when": "A100 80GB üzerinde maksimum sinematik kontrol ve güçlü negatif prompt yönlendirmesi gerektiğinde."
+    }
+  ],
+  "shared_gb": 19.0,
+  "defaults": {
+    "preset": "pro_distill",
+    "steps": 10,
+    "cfg": 1.0,
+    "seed": 42,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "negative": "Static, 2D cartoon, cartoon, 2d animation, paintings, images, worst quality, low quality, ugly, deformed, walking backwards"
+  },
+  "presets": {
+    "_comment": "pro_distill / lite_distill: PiFlow 10 adim, CFG=1.0, audio_scale=0.417. lite_full / pro_full: temel flow-matching 50 adim, CFG=5.0, audio_scale=0.5302 (pro_full MagCache destekler).",
+    "*": {
+      "pro_distill": {
+        "steps": 10,
+        "cfg": 1.0,
+        "audio_scale": 0.417,
+        "piflow": true,
+        "magcache": false,
+        "weight_key": "unet"
+      },
+      "lite_distill": {
+        "steps": 10,
+        "cfg": 1.0,
+        "audio_scale": 0.417,
+        "piflow": true,
+        "magcache": false,
+        "weight_key": "unet_lite_distill"
+      },
+      "lite_full": {
+        "steps": 50,
+        "cfg": 5.0,
+        "audio_scale": 0.5302,
+        "piflow": false,
+        "magcache": false,
+        "weight_key": "unet_lite_full"
+      },
+      "pro_full": {
+        "steps": 50,
+        "cfg": 5.0,
+        "audio_scale": 0.5302,
+        "piflow": false,
+        "magcache": true,
+        "weight_key": "unet_pro_full"
+      }
+    }
+  },
+  "limits": {
+    "job_timeout_s": 3600,
+    "stall_s": 1200
+  },
+  "require": {
+    "min_vram_gb": 22,
+    "min_ram_gb": 48,
+    "disk_margin_gb": 20
+  },
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [
+      "comfy-kitchen>=0.2.37",
+      "librosa>=0.10.2",
+      "omegaconf>=2.3.0"
+    ],
+    "optional_pip": [
+      "sageattention"
+    ],
+    "custom_nodes": [
+      {
+        "name": "Comfyui-Kandinsky-T8",
+        "url": "https://github.com/T8mars/Comfyui-Kandinsky-T8.git",
+        "requirements": true
+      },
+      {
+        "name": "kandinsky6-sr",
+        "url": "https://github.com/kandinskylab/kandinsky-video-sr.git",
+        "subdir": "comfyui",
+        "requirements": true
+      }
+    ]
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {
+      "sageattention": [
+        "--use-sage-attention"
+      ]
+    },
+    "ready_node": "Kandinsky6Sampler",
+    "port": 8188
+  },
+  "default_profile": {
+    "40": "pro-int8-40",
+    "80": "pro-int8-40"
+  },
+  "profiles": {
+    "pro-int8-40": {
+      "note": "Resmi Kandinsky 6.0 (MIT) T8 INT8 ConvRot + resmi kandinsky6-sr VSR 2.0 2-adim Full-HD. Tum varsayilan agirliklar HF onaysizdir (gated=false).",
+      "repo": "t8star/Kandinsky-Comfy",
+      "weights": {
+        "unet": "k6_pro_distill_int8_convrot.safetensors",
+        "unet_lite_distill": "k6_lite_distill_int8_convrot.safetensors",
+        "unet_lite_full": "k6_lite_int8_convrot.safetensors",
+        "unet_pro_full": "Kandinsky-6.0-Pro-5s-Diffusers/transformer/diffusion_pytorch_model.safetensors",
+        "qwen25": "qwen_2.5_vl_7b.safetensors",
+        "clip_l": "clip_l.safetensors",
+        "video_vae": "hunyuan_video_vae_bf16.safetensors",
+        "audio_vae": "v1-44.pth",
+        "bigvgan_generator": "bigvgan_vocoder/bigvgan_generator.pt",
+        "beautifier_clip": "qwen3.5_9b_bf16.safetensors",
+        "vsr_dit": "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/transformer/diffusion_pytorch_model.safetensors",
+        "vsr_vae": "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/vae/diffusion_pytorch_model.safetensors",
+        "vsr_latent_upscaler": "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/latent_upscaler/diffusion_pytorch_model.safetensors"
+      },
+      "files": [
+        {
+          "repo": "Comfy-Org/Qwen-Image_ComfyUI",
+          "path": "split_files/text_encoders/qwen_2.5_vl_7b.safetensors",
+          "dest": "text_encoders/qwen_2.5_vl_7b.safetensors",
+          "bytes": 16584415576
+        },
+        {
+          "repo": "Comfy-Org/HunyuanVideo_repackaged",
+          "path": "split_files/text_encoders/clip_l.safetensors",
+          "dest": "text_encoders/clip_l.safetensors",
+          "bytes": 246144152
+        },
+        {
+          "repo": "Comfy-Org/HunyuanVideo_repackaged",
+          "path": "split_files/vae/hunyuan_video_vae_bf16.safetensors",
+          "dest": "vae/hunyuan_video_vae_bf16.safetensors",
+          "bytes": 492984198
+        },
+        {
+          "repo": "hkchengrex/MMAudio",
+          "path": "ext_weights/v1-44.pth",
+          "dest": "audio_vae/v1-44.pth",
+          "bytes": 1221942998
+        },
+        {
+          "repo": "nvidia/bigvgan_v2_44khz_128band_512x",
+          "path": "bigvgan_generator.pt",
+          "dest": "audio_vae/bigvgan_vocoder/bigvgan_generator.pt",
+          "bytes": 489041291
+        },
+        {
+          "repo": "nvidia/bigvgan_v2_44khz_128band_512x",
+          "path": "config.json",
+          "dest": "audio_vae/bigvgan_vocoder/config.json",
+          "bytes": 1403
+        }
+      ],
+      "pro_distill_files": [
+        {
+          "repo": "t8star/Kandinsky-Comfy",
+          "path": "diffusion_models/k6_pro_distill_int8_convrot.safetensors",
+          "dest": "diffusion_models/k6_pro_distill_int8_convrot.safetensors",
+          "bytes": 34970473976
+        }
+      ],
+      "lite_distill_files": [
+        {
+          "repo": "t8star/Kandinsky-Comfy",
+          "path": "diffusion_models/k6_lite_distill_int8_convrot.safetensors",
+          "dest": "diffusion_models/k6_lite_distill_int8_convrot.safetensors",
+          "bytes": 3773931918
+        }
+      ],
+      "lite_full_files": [
+        {
+          "repo": "t8star/Kandinsky-Comfy",
+          "path": "diffusion_models/k6_lite_int8_convrot.safetensors",
+          "dest": "diffusion_models/k6_lite_int8_convrot.safetensors",
+          "bytes": 4868860174
+        }
+      ],
+      "pro_full_files": [
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-Pro-5s-Diffusers",
+          "path": "transformer/diffusion_pytorch_model.safetensors",
+          "dest": "diffusion_models/Kandinsky-6.0-Pro-5s-Diffusers/transformer/diffusion_pytorch_model.safetensors",
+          "bytes": 69734820096
+        }
+      ],
+      "vsr2_files": [
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "transformer/diffusion_pytorch_model.safetensors",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/transformer/diffusion_pytorch_model.safetensors",
+          "bytes": 3187645192
+        },
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "transformer/config.json",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/transformer/config.json",
+          "bytes": 1214
+        },
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "vae/diffusion_pytorch_model.safetensors",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/vae/diffusion_pytorch_model.safetensors",
+          "bytes": 6955556660
+        },
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "vae/config.json",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/vae/config.json",
+          "bytes": 569
+        },
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "latent_upscaler/diffusion_pytorch_model.safetensors",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/latent_upscaler/diffusion_pytorch_model.safetensors",
+          "bytes": 7308101968
+        },
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "latent_upscaler/config.json",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/latent_upscaler/config.json",
+          "bytes": 2258
+        },
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "model_index.json",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/model_index.json",
+          "bytes": 359
+        },
+        {
+          "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+          "path": "scheduler/scheduler_config.json",
+          "dest": "diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/scheduler/scheduler_config.json",
+          "bytes": 231
+        }
+      ],
+      "beautifier_files": [
+        {
+          "repo": "Comfy-Org/Qwen3.5",
+          "path": "text_encoders/qwen3.5_9b_bf16.safetensors",
+          "dest": "text_encoders/qwen3.5_9b_bf16.safetensors",
+          "bytes": 19306312328
+        }
+      ]
+    }
+  },
+  "draft_preset": "lite_distill"
+}

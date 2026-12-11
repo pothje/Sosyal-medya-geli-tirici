@@ -1,0 +1,52 @@
+{
+  "id": "ab_hook_trio",
+  "order": 3,
+  "name": "A/B Reklam Kanca Üçlüsü (3 Hook)",
+  "category": "social",
+  "badge": "3 Klip Tek Tık",
+  "kind": "video",
+  "gpu": "A100",
+  "est_cu": 1.1,
+  "motion_id": "dolly_in",
+  "description": "Tek bir kahraman fotoğraftan Reels / Etsy / TikTok A/B testi için 3 farklı açılış kancası (Crash-Zoom, Altın Yörünge, Makro Doku) üretir.",
+  "inputs": [
+    {"key": "first", "label": "Kahraman Ürün Fotoğrafı", "type": "image", "required": true},
+    {"key": "product", "label": "Ürün Tarifi", "type": "text", "default": "the handcrafted product on a matte oak table"},
+    {"key": "duration_s", "label": "Her Klibin Süresi (sn)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "shots",
+    "items": [
+      {
+        "id_prefix": "hook_a_zoom",
+        "name": "Hook A · Crash-Zoom",
+        "mode": "i2v",
+        "first": "{{first}}",
+        "duration_s": "{{duration_s}}",
+        "director": {"camera_body": "modern_cinema", "lens": "35mm_editorial", "aperture": "f2_8", "lighting": "neon_editorial", "pacing": "chaotic", "motion": "crash_zoom"},
+        "prompt": "Scroll-stopping commercial opening on {{product}}, punchy rapid push-in locking tightly onto crisp craftsmanship detail while crisp highlights sweep across the edges.",
+        "sound": "overall_soundscape: Crisp soft whoosh into quiet room tone.\nnon_diegetic_music: Minimal upbeat commercial pulse."
+      },
+      {
+        "id_prefix": "hook_b_orbit",
+        "name": "Hook B · Altın Saat Yörüngesi",
+        "mode": "i2v",
+        "first": "{{first}}",
+        "duration_s": "{{duration_s}}",
+        "director": {"camera_body": "film_35mm", "lens": "85mm_portrait", "aperture": "f2_8", "lighting": "golden_hour", "pacing": "calm", "motion": "table_orbit"},
+        "prompt": "Warm luxurious orbital reveal curving smoothly around {{product}} as late-afternoon sunlight glides gently across the surface, authentic shadows and calm editorial mood.",
+        "sound": "overall_soundscape: Quiet warm room ambience.\nnon_diegetic_music: Warm acoustic guitar arpeggio, soft."
+      },
+      {
+        "id_prefix": "hook_c_macro",
+        "name": "Hook C · Makro Doku Süzülüşü",
+        "mode": "i2v",
+        "first": "{{first}}",
+        "duration_s": "{{duration_s}}",
+        "director": {"camera_body": "macro_studio", "lens": "100mm_macro", "aperture": "f4", "lighting": "window_diffused", "pacing": "single_shot", "motion": "macro_sweep"},
+        "prompt": "Intimate tactile macro glide sweeping across {{product}}, raking morning window light emphasizing fine matte print grain and precision cut edges while everything stays completely still.",
+        "sound": "overall_soundscape: Crisp peaceful morning room tone.\nnon_diegetic_music: N/A"
+      }
+    ]
+  }
+}

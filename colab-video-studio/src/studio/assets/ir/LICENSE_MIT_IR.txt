@@ -1,0 +1,5 @@
+Curated Real-World Room Impulse Responses (48 kHz mono)
+Source: MIT Acoustical Reverberation Scene Statistics Survey
+Authors: James Traer and Josh H. McDermott, PNAS (2016)
+URL: https://mcdermottlab.mit.edu/Reverb/IR_Survey.html
+License: Creative Commons Attribution 4.0 International (CC-BY 4.0)

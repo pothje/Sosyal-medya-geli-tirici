@@ -1,0 +1,41 @@
+{
+  "id": "lifestyle_swap",
+  "order": 9,
+  "name": "Anında Yaşam Alanı Değiştirici",
+  "category": "product",
+  "badge": "Ürün Kilitli",
+  "kind": "photo",
+  "gpu": "L4 / A100",
+  "est_cu": 0.1,
+  "motion_id": "dolly_out",
+  "description": "Ürünü kilit maskesiyle koruyarak tek tıkla İskandinav çalışma masası, sıcak oturma odası, hediye masası veya kafeye taşır.",
+  "director": {
+    "camera_body": "medium_format",
+    "lens": "50mm_natural",
+    "aperture": "f4",
+    "lighting": "window_diffused"
+  },
+  "inputs": [
+    {"key": "layout", "label": "Yerleşim / Ürün Fotoğrafı", "type": "image", "required": true},
+    {"key": "mask", "label": "Ürün Kilit Maskesi (opsiyonel)", "type": "image", "required": false},
+    {"key": "environment", "label": "Yeni Yaşam Alanı", "type": "select", "options": [
+      "a cozy sunlit Scandinavian living room coffee table with ceramic mug, knit blanket, and linen curtains",
+      "a calm minimalist oak studio desk beside dried botanicals, handmade pottery, and soft north window light",
+      "a warm gift-giving dining table with kraft wrapping paper, silk ribbon, and afternoon golden shadows",
+      "an artisanal sunlit café table with espresso cup, warm wood grain, and soft blurred street bokeh"
+    ], "default": "a cozy sunlit Scandinavian living room coffee table with ceramic mug, knit blanket, and linen curtains"}
+  ],
+  "recipe": {
+    "type": "photos",
+    "items": [
+      {
+        "id_prefix": "lifestyle",
+        "name": "Yaşam Alanı · Lifestyle",
+        "layout": "{{layout}}",
+        "lock": ["{{mask}}"],
+        "denoise": 0.92,
+        "prompt": "Create an authentic editorial lifestyle photograph around the subject arranged as in <ref_image_0>, placed naturally in {{environment}}. Match perspective, grounded contact shadows, bounce light, and rich organic materials seamlessly."
+      }
+    ]
+  }
+}

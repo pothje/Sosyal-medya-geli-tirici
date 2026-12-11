@@ -1,0 +1,39 @@
+{
+  "id": "macro_texture_glide",
+  "order": 8,
+  "name": "100mm Makro Doku Süzülüşü",
+  "category": "cinema",
+  "badge": "Malzeme Kanıtı",
+  "kind": "video",
+  "gpu": "A100",
+  "est_cu": 0.4,
+  "motion_id": "macro_sweep",
+  "description": "Baskı netliğini, mat kağıt/ahşap dokusunu ve kesim kalitesini yatay süzülen güneş ışığıyla kanıtlayan 100mm makro plan.",
+  "director": {
+    "camera_body": "macro_studio",
+    "lens": "100mm_macro",
+    "aperture": "f4",
+    "lighting": "window_diffused",
+    "pacing": "calm",
+    "motion": "macro_sweep"
+  },
+  "inputs": [
+    {"key": "first", "label": "Yakın Açı Ürün Fotoğrafı", "type": "image", "required": true},
+    {"key": "product", "label": "Malzeme / Yüzey Tarifi", "type": "text", "default": "the matte printed surface and finely cut beveled edges of the handcrafted product"},
+    {"key": "duration_s", "label": "Süre (saniye)", "type": "select", "options": ["3", "5"], "default": "5"}
+  ],
+  "recipe": {
+    "type": "shots",
+    "items": [
+      {
+        "id_prefix": "macro_glide",
+        "name": "100mm Makro Süzülüş",
+        "mode": "i2v",
+        "first": "{{first}}",
+        "duration_s": "{{duration_s}}",
+        "prompt": "Intimate low-angle macro tracking shot gliding silky-smooth left to right across {{product}}. Low raking morning window light catches fine tactile surface grain while microscopic sunbeams and gentle dust motes drift slowly above the completely motionless product.",
+        "sound": "overall_soundscape: Peaceful quiet morning indoor room ambience.\nnon_diegetic_music: N/A"
+      }
+    ]
+  }
+}

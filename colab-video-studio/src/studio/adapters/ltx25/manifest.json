@@ -1,0 +1,357 @@
+{
+  "name": "ltx25",
+  "display_name": "LTX-2.5",
+  "license": {
+    "name": "LTX-2.x Community License",
+    "url": "https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x",
+    "warning": "",
+    "note": "Yıllık geliri 10 milyon $ altındaki kuruluşlar için ticari kullanım ücretsiz; üstü için Lightricks'ten ücretli lisans gerekir."
+  },
+  "gated": true,
+  "capabilities": [
+    "i2v",
+    "flf2v",
+    "ref",
+    "control"
+  ],
+  "audio": true,
+  "constraints": {
+    "fps": 24,
+    "dim_multiple": 64,
+    "frame_base": 1,
+    "frame_step": 8,
+    "min_frames": 25,
+    "max_frames": 241,
+    "default_frames": 121
+  },
+  "components": [
+    {
+      "id": "distilled",
+      "ready": true,
+      "default": true,
+      "core": true,
+      "gb": 21.5,
+      "modes": [
+        "i2v",
+        "flf2v"
+      ],
+      "label": "Damıtılmış model (ana model)",
+      "what": "İlk kareden ya da ilk + son kareden, 8 adımda senkron sesli video üretir.",
+      "when": "Her LTX-2.5 projesinin temeli; kapatılamaz. 2026-11-17'de A100'de doğrulandı (klip başına 40–70 sn)."
+    },
+    {
+      "id": "dev",
+      "ready": false,
+      "default": false,
+      "gb": 21.5,
+      "label": "Tam model (dev, çok adımlı)",
+      "what": "Damıtılmamış model; daha çok adımla, CFG ile çalışır.",
+      "when": "En yüksek kalite gerektiğinde. Doğrulanabilir resmi açık iş akışı çıkana kadar kapalı."
+    },
+    {
+      "id": "ic_layout",
+      "ready": true,
+      "default": false,
+      "gb": 1.3,
+      "label": "Yerleşimden görüntüye (IC-LoRA Layout-To-Render)",
+      "what": "Blender'dan alınan graybox / yerleşim videosunu 2 aşamada da IC-LoRA'yı koruyarak dokulu, ışıklı sahneye çevirir.",
+      "when": "Kamerayı ve hareketi Blender'da belirlemek istediğinde. Referans görsel zorunlu.",
+      "modes": [
+        "control"
+      ]
+    },
+    {
+      "id": "ic_ingredients",
+      "ready": true,
+      "default": false,
+      "gb": 1.3,
+      "label": "Asset Sheet → Sesli Video (IC-LoRA Ingredients)",
+      "what": "Karakter, ürün ve mekânın yan yana bulunduğu tek bir referans sayfasından (Asset Sheet) doğrudan tutarlı sesli video üretir.",
+      "when": "İlk kare yerine doğrudan Asset Sheet ile sahne canlandırmak istediğinde (`mode='ref'`). Sheet 0. kare yapılmaz.",
+      "modes": [
+        "ref"
+      ]
+    },
+    {
+      "id": "ic_ripple",
+      "ready": true,
+      "default": false,
+      "gb": 0.65,
+      "label": "1. Kare Düzenleme Yayılımı (LTX-Ripple v11)",
+      "what": "Videonun yalnızca 1. karesini FLUX 3 Klein ile düzeltip/ışıklayıp değişikliği tüm videoya doğal yayar (kalibre güç 1.35).",
+      "when": "Üretilmiş videonun stilini, ışığını veya detayını tüm karelerde tutarlı güncellemek istediğinde.",
+      "modes": [
+        "control"
+      ]
+    },
+    {
+      "id": "ic_union_control",
+      "ready": true,
+      "default": false,
+      "gb": 0.65,
+      "label": "Canny / Derinlik / Poz Kontrolü (IC-LoRA Union-Control)",
+      "what": "Gated olmayan birleşik kenar/derinlik/poz kılavuzu (kalibre güç 0.7 — son kareye kadar stili korur).",
+      "when": "Stilize (mixed-media) veya kenar/derinlik kilitli video üretiminde.",
+      "modes": [
+        "control"
+      ]
+    },
+    {
+      "id": "ic_in_outpaint",
+      "ready": true,
+      "default": false,
+      "gb": 1.3,
+      "label": "Video Reframe 16:9→9:16 & Silme (IC-LoRA In-Outpainting)",
+      "what": "Yatay Etsy videosunu dikey Reels'e boyayarak genişletir veya 32 px blok maskesiyle video içi nesne siler.",
+      "when": "Videoyu kırpmadan yeni orana genişletmek veya obje silmek istediğinde.",
+      "modes": [
+        "control"
+      ]
+    },
+    {
+      "id": "ic_clean_plate",
+      "ready": true,
+      "default": false,
+      "gb": 0.33,
+      "label": "Temiz Sahne (IC-LoRA Clean-Plate)",
+      "what": "Videodaki istenmeyen insan veya hareketli nesneleri temizleyip boş arka plan üretir.",
+      "when": "Mevcut çekimden istenmeyen hareketli nesneleri silerken.",
+      "modes": [
+        "control"
+      ]
+    },
+    {
+      "id": "ic_day_to_night",
+      "ready": true,
+      "default": false,
+      "gb": 0.33,
+      "label": "Gündüzden Geceye (IC-LoRA Day-To-Night)",
+      "what": "Gündüz çekilmiş ürün/mekân klibini sıcak akşam/mum ışığı atmosferine çevirir.",
+      "when": "Aynı çekimin sıcak gece varyasyonunu üretmek istediğinde.",
+      "modes": [
+        "control"
+      ]
+    },
+    {
+      "id": "ic_sdr_to_hdr",
+      "ready": true,
+      "default": false,
+      "gb": 1.32,
+      "label": "Sinema HDR Mastering (IC-LoRA SDR-To-HDR)",
+      "what": "Standart dinamik aralıklı klibi geniş dinamik aralıklı HDR parlaklık/kontrasta taşır.",
+      "when": "Final renk derecelendirme öncesi HDR mastering için.",
+      "modes": [
+        "control"
+      ]
+    },
+    {
+      "id": "taeltx2_3",
+      "ready": true,
+      "default": false,
+      "gb": 0.02,
+      "label": "Canlı Adım Önizleme (taeltx2_3, 24 MB)",
+      "what": "LTX-2.5 henüz 1–3. adımdayken düşük boyutlu önizleme çözer; yanlış hareketi erken iptal ettirir.",
+      "when": "Uzun video çekimlerinde bozuk hareketi erken yakalayıp Colab CU kurtarmak için.",
+      "opt_in": true
+    },
+    {
+      "id": "prompt_enhancer",
+      "ready": false,
+      "default": false,
+      "gb": 5.2,
+      "label": "Prompt zenginleştirici",
+      "what": "Kısa promptu ayrıntılı sinematik talimata genişletir.",
+      "when": "Promptları yönetmen/asistan yazdığı için genelde gerekmez."
+    },
+    {
+      "id": "temporal_upscaler",
+      "ready": true,
+      "default": false,
+      "gb": 0.3,
+      "label": "Zamansal büyütücü (48 fps, x2 kare)",
+      "what": "İlk kareden üretilen klibin kare sayısını iki katına çıkarır: aynı süre, 48 fps, daha akıcı hareket.",
+      "when": "Akıcı hareket ya da kurguda ağır çekim istediğinde aç. Yalnız 'ilk kareden' shot'lara uygulanır.",
+      "opt_in": true
+    },
+    {
+      "id": "two_stage_hd",
+      "ready": true,
+      "default": false,
+      "gb": 1.0,
+      "label": "İki aşamalı HD büyütme (flf2v, control & ref)",
+      "what": "1. aşamada yarı çözünürlükte hareketi kurup 2x gizil büyütücüyle tam çözünürlükte IC-LoRA ve kılavuzları koruyarak keskinleştirir.",
+      "when": "İlk+son kare, Blender kontrol veya Asset Sheet çekimlerinde keskin HD doku için aç.",
+      "opt_in": true
+    }
+  ],
+  "shared_gb": 18.2,
+  "defaults": {
+    "seed": 42,
+    "negative": "pc game, console game, video game, cartoon, childish, ugly"
+  },
+  "limits": {
+    "job_timeout_s": 5400,
+    "stall_s": 1200
+  },
+  "require": {
+    "min_vram_gb": 38,
+    "min_ram_gb": 50,
+    "disk_margin_gb": 20
+  },
+  "install": {
+    "comfy_repo": "https://github.com/comfyanonymous/ComfyUI",
+    "comfy_ref": null,
+    "pip": [],
+    "optional_pip": [
+      "sageattention"
+    ],
+    "custom_nodes": []
+  },
+  "comfy": {
+    "flags": [],
+    "optional_flags": {
+      "sageattention": [
+        "--use-sage-attention"
+      ]
+    },
+    "ready_node": "LTXVImgToVideoInplace",
+    "port": 8188
+  },
+  "default_profile": {
+    "40": "distilled-int8",
+    "80": "distilled-int8"
+  },
+  "profiles": {
+    "distilled-int8": {
+      "note": "Resmi sablonlarin kullandigi set (int8_convrot + bf16 VAE'ler + 8 IC-LoRA + taeltx2_3). 2026-11-17'de A100-80GB'de dogrulandi.",
+      "repo": "Lightricks/LTX-2.5",
+      "weights": {
+        "unet": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "clip": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "video_vae": "ltx-2.5-video-vae-bf16.safetensors",
+        "audio_vae": "ltx-2.5-audio-vae-bf16.safetensors",
+        "upscaler": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "control_lora": "ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors",
+        "ingredients_lora": "ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors",
+        "ripple_lora": "LTX25_Ripple_v11.safetensors",
+        "union_control_lora": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+        "in_outpaint_lora": "ltx-2.3-22b-ic-lora-in-outpainting-0.9.safetensors",
+        "clean_plate_lora": "ltx-2.5-22b-ic-lora-clean-plate-1.0.safetensors",
+        "day_to_night_lora": "ltx-2.5-22b-ic-lora-day-to-night-0.9.safetensors",
+        "sdr_to_hdr_lora": "ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors",
+        "sdr_to_hdr_scene_emb": "ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors",
+        "preview_vae": "taeltx2_3.safetensors",
+        "temporal_upscaler": "ltx-2.5-latent-temporal-upscaler-x2-bf16-1.0.safetensors"
+      },
+      "files": [
+        {
+          "path": "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+          "bytes": 21504034224
+        },
+        {
+          "path": "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+          "bytes": 15372969374
+        },
+        {
+          "path": "vae/ltx-2.5-video-vae-bf16.safetensors",
+          "bytes": 1472223346
+        },
+        {
+          "path": "vae/ltx-2.5-audio-vae-bf16.safetensors",
+          "bytes": 364866540
+        }
+      ],
+      "upscale_files": [
+        {
+          "path": "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+          "bytes": 995778752
+        }
+      ],
+      "control_files": [
+        {
+          "repo": "Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render",
+          "path": "ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors",
+          "dest": "loras/ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors",
+          "bytes": 1308787439
+        }
+      ],
+      "ingredients_files": [
+        {
+          "repo": "Lightricks/LTX-2.5-22b-IC-LoRA-Ingredients",
+          "path": "ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors",
+          "dest": "loras/ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors",
+          "bytes": 1308787472
+        }
+      ],
+      "ripple_files": [
+        {
+          "repo": "WepeNerd/LTX-Ripple",
+          "path": "LTX25_Ripple_v11.safetensors",
+          "dest": "loras/LTX25_Ripple_v11.safetensors",
+          "bytes": 654443392
+        }
+      ],
+      "union_control_files": [
+        {
+          "repo": "Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control",
+          "path": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+          "dest": "loras/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+          "bytes": 654465352
+        }
+      ],
+      "in_outpaint_files": [
+        {
+          "repo": "Lightricks/LTX-2.3-22b-IC-LoRA-In-Outpainting",
+          "path": "ltx-2.3-22b-ic-lora-in-outpainting-0.9.safetensors",
+          "dest": "loras/ltx-2.3-22b-ic-lora-in-outpainting-0.9.safetensors",
+          "bytes": 1308778338
+        }
+      ],
+      "clean_plate_files": [
+        {
+          "repo": "Lightricks/LTX-2.5-22b-IC-LoRA-Clean-Plate",
+          "path": "ltx-2.5-22b-ic-lora-clean-plate-1.0.safetensors",
+          "dest": "loras/ltx-2.5-22b-ic-lora-clean-plate-1.0.safetensors",
+          "bytes": 327318439
+        }
+      ],
+      "day_to_night_files": [
+        {
+          "repo": "Lightricks/LTX-2.5-22b-IC-LoRA-Day-To-Night",
+          "path": "ltx-2.5-22b-ic-lora-day-to-night-0.9.safetensors",
+          "dest": "loras/ltx-2.5-22b-ic-lora-day-to-night-0.9.safetensors",
+          "bytes": 327318440
+        }
+      ],
+      "sdr_to_hdr_files": [
+        {
+          "repo": "Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR",
+          "path": "ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors",
+          "dest": "loras/ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors",
+          "bytes": 1308787472
+        },
+        {
+          "repo": "Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR",
+          "path": "ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors",
+          "dest": "loras/ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors",
+          "bytes": 12614165
+        }
+      ],
+      "preview_files": [
+        {
+          "repo": "Kijai/LTX2.3_comfy",
+          "path": "vae/taeltx2_3.safetensors",
+          "dest": "vae_approx/taeltx2_3.safetensors",
+          "bytes": 23531296
+        }
+      ],
+      "temporal_files": [
+        {
+          "path": "latent_upscale_models/ltx-2.5-latent-temporal-upscaler-x2-bf16-1.0.safetensors",
+          "bytes": 261944000
+        }
+      ]
+    }
+  },
+  "draft_preset": null
+}
