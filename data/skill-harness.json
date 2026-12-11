@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "rule-core-sanat_set-1",
+      "skillId": "sanat_set",
+      "text": "Lock physical product material texture, grain, and surface finish strictly to the uploaded photo without inventing plastic gloss.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 98,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T13:26:44.461Z"
+    },
+    {
+      "id": "rule-core-sanat_set-2",
+      "skillId": "sanat_set",
+      "text": "Keep prop layering minimal (max 2 supporting props) so the hero product silhouette stays dominant.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "pruned",
+      "prunedReason": "Bağlam bütçesi optimizasyonu (skill başına maks 4 kural)",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:41:41.199Z"
+    },
+    {
+      "id": "rule-core-sanat_set-3",
+      "skillId": "sanat_set",
+      "text": "Specify exact foreground, midground, and background surface planes for multi-shot continuity.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "pruned",
+      "prunedReason": "Bağlam bütçesi optimizasyonu (skill başına maks 4 kural)",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:19:36.057Z"
+    },
+    {
+      "id": "rule-core-goruntu_kamera-1",
+      "skillId": "goruntu_kamera",
+      "text": "Specify exact cinema focal length (mm), T-stop aperture, focal plane lock, and physical camera rig path.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-goruntu_kamera-2",
+      "skillId": "goruntu_kamera",
+      "text": "Use micro-dolly, slider, or macro push-in motion with zero handheld jitter or sudden zoom jumps.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-goruntu_kamera-3",
+      "skillId": "goruntu_kamera",
+      "text": "Respect the project aspect ratio (9:16 or 16:9) with clear headroom and safe margins for social overlays.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-isik_renk-1",
+      "skillId": "isik_renk",
+      "text": "Define key-to-fill contrast ratio, Kelvin color temperature, and directional rim light to sculpt tactile edges.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-isik_renk-2",
+      "skillId": "isik_renk",
+      "text": "Preserve true product brand colors and skin/wood/leather tones without over-saturated neon casts.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-isik_renk-3",
+      "skillId": "isik_renk",
+      "text": "Control specular highlights on matte or brushed surfaces to avoid blown-out hotspots.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-kurgu_hareket-1",
+      "skillId": "kurgu_hareket",
+      "text": "Break the scene into explicit time-stamped micro-beats (0.0s-end) matching the exact scene duration.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-kurgu_hareket-2",
+      "skillId": "kurgu_hareket",
+      "text": "Enforce rigid-body physics: zero warped edges, zero melting surfaces, and natural hand kinematics.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-kurgu_hareket-3",
+      "skillId": "kurgu_hareket",
+      "text": "End each scene with a clean motion-match or visual anchor cut point for seamless transitions.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-ses_foley-1",
+      "skillId": "ses_foley",
+      "text": "Design close-mic tactile foley synced to the exact physical contact beat (click, snap, brush, rustle).",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-ses_foley-2",
+      "skillId": "ses_foley",
+      "text": "Balance subtle room tone and brief silence pockets to amplify ASMR clarity over heavy background music.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-ses_foley-3",
+      "skillId": "ses_foley",
+      "text": "Provide a concise English audio/foley generation prompt ready for external sound tools.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-master_prompt-1",
+      "skillId": "master_prompt",
+      "text": "Synthesize all 5 skill locks (set, lens, lighting, motion beats, foley) into cohesive English first-frame and I2V prompts.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-master_prompt-2",
+      "skillId": "master_prompt",
+      "text": "Keep firstFramePrompt focused on static composition/texture and videoMotionPrompt strictly on physics and camera vector.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-core-master_prompt-3",
+      "skillId": "master_prompt",
+      "text": "Include an explicit negativePrompt preventing warped geometry, flickering shadows, and text artifacts.",
+      "origin": "core",
+      "weight": 0.88,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:14:02.573Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-lrn-sanat_set-1796213914296",
+      "skillId": "sanat_set",
+      "text": "Product Material: Natural birch wood, 5mm thickness, matte finish, laser-burnt edges.",
+      "origin": "learned",
+      "weight": 0.96,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 97,
+      "status": "active",
+      "createdAt": "2026-12-02T12:18:34.295Z",
+      "updatedAt": "2026-12-02T12:18:34.295Z"
+    },
+    {
+      "id": "rule-usr-sanat_set-1796213973127",
+      "skillId": "sanat_set",
+      "text": "Ahşap kesim makro detaylarında sıcak 3200K yan ışık ve keskin lens odağı kullan",
+      "origin": "user",
+      "weight": 0.94,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 94,
+      "status": "active",
+      "createdAt": "2026-12-02T12:19:33.127Z",
+      "updatedAt": "2026-12-02T12:19:33.127Z"
+    },
+    {
+      "id": "rule-usr-sanat_set-1796215300662",
+      "skillId": "sanat_set",
+      "text": "El yapımı ahşap kenar kesimlerinde yumuşak doğal yan ışık açısını sabit tut",
+      "origin": "user",
+      "weight": 0.94,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 94,
+      "status": "pruned",
+      "prunedReason": "Prune Asistanı onayı: Az kullanılan kural (1 kullanım)",
+      "createdAt": "2026-12-02T12:41:40.662Z",
+      "updatedAt": "2026-12-02T12:47:40.055Z"
+    },
+    {
+      "id": "rule-sbx-kurgu_hareket-1796219094451-nk5",
+      "skillId": "kurgu_hareket",
+      "text": "Structure motion as a 3-beat discovery arc (curiosity detail -> hands-on interaction -> finished reveal) to create demand in low-search niches.",
+      "origin": "user",
+      "weight": 0.91,
+      "uses": 1,
+      "passCount": 1,
+      "avgScore": 96,
+      "status": "active",
+      "createdAt": "2026-12-02T13:44:54.451Z",
+      "updatedAt": "2026-12-02T13:44:54.451Z"
+    }
+  ],
+  "history": [
+    {
+      "runId": "HRN-1796213914295",
+      "mode": "unified_bundle",
+      "sceneId": "sc-m-1",
+      "skillsEvaluated": [
+        "sanat_set",
+        "goruntu_kamera",
+        "isik_renk",
+        "kurgu_hareket",
+        "ses_foley",
+        "master_prompt"
+      ],
+      "overallScore": 97,
+      "checks": [
+        {
+          "criterion": "Teknik Parametre Yoğunluğu",
+          "passed": true,
+          "score": 100,
+          "note": "19 teknik parametre kilitlendi (hedef ≥18)."
+        },
+        {
+          "criterion": "Çapraz Süreklilik Kilitleri",
+          "passed": true,
+          "score": 100,
+          "note": "16 benzersiz süreklilik kuralı doğrulandı."
+        },
+        {
+          "criterion": "Üretim Promptu Hazırlığı",
+          "passed": true,
+          "score": 95,
+          "note": "İlk kare, I2V hareket, ses ve negatif prompt bütünlüğü tam."
+        },
+        {
+          "criterion": "Ürün Sadakati & Bağlam Verimliliği",
+          "passed": true,
+          "score": 92,
+          "note": "18 aktif kural (3932 krk) ile ürün bağlamı korundu."
+        }
+      ],
+      "learnedRule": {
+        "skillId": "sanat_set",
+        "text": "Product Material: Natural birch wood, 5mm thickness, matte finish, laser-burnt edges."
+      },
+      "injectedRuleCount": 18,
+      "activePromptChars": 3932,
+      "evaluatedAt": "2026-12-02T12:18:34.295Z"
+    }
+  ],
+  "insights": [
+    {
+      "id": "ins-tpl-1796219094451-35os",
+      "kind": "optimized",
+      "trigger": "manual",
+      "summary": "Şablon Kütüphanesi (“Problem-Çözüm / Dönüşüm Ritim Akışı”) ile Hareket & Kurgu için yeni kural eklendi.",
+      "savedChars": 0,
+      "efficiencyGainPct": 0,
+      "affectedRules": [
+        {
+          "ruleId": "rule-sbx-kurgu_hareket-1796219094451-nk5",
+          "skillId": "kurgu_hareket",
+          "text": "Structure motion as a 3-beat discovery arc (curiosity detail -> hands-on interaction -> finished reveal) to create demand in low-search niches.",
+          "action": "optimized",
+          "reason": "Sandbox önizleme skoru %96 · Ağırlık %91"
+        }
+      ],
+      "createdAt": "2026-12-02T13:44:54.451Z"
+    },
+    {
+      "id": "ins-sbx-1796218004461-mubj",
+      "kind": "optimized",
+      "trigger": "manual",
+      "summary": "Sandbox onayıyla Sanat & Set kural mantığı prodüksiyon Harness'a kaydedildi.",
+      "savedChars": 0,
+      "efficiencyGainPct": 0,
+      "affectedRules": [
+        {
+          "ruleId": "rule-core-sanat_set-1",
+          "skillId": "sanat_set",
+          "text": "Lock physical product material texture, grain, and surface finish strictly to the uploaded photo without inventing plastic gloss.",
+          "action": "optimized",
+          "reason": "Sandbox önizleme skoru %98 · Ağırlık %88"
+        }
+      ],
+      "createdAt": "2026-12-02T13:26:44.461Z"
+    },
+    {
+      "id": "ins-sbx-1796217784997-rley",
+      "kind": "optimized",
+      "trigger": "manual",
+      "summary": "Sandbox onayıyla Sanat & Set kural mantığı prodüksiyon Harness'a kaydedildi.",
+      "savedChars": 0,
+      "efficiencyGainPct": 0,
+      "affectedRules": [
+        {
+          "ruleId": "rule-core-sanat_set-1",
+          "skillId": "sanat_set",
+          "text": "Lock physical product material texture, grain, and surface finish strictly to the uploaded photo without inventing plastic gloss. 24fps makro doku vurgusu korunmalı.",
+          "action": "optimized",
+          "reason": "Sandbox önizleme skoru %96 · Ağırlık %88"
+        }
+      ],
+      "createdAt": "2026-12-02T13:23:04.997Z"
+    },
+    {
+      "id": "ins-asst-1796215660056-7a4b",
+      "kind": "prune",
+      "trigger": "manual",
+      "summary": "Prune Asistanı onayıyla Sanat & Set için 1 kural silindi.",
+      "savedChars": 75,
+      "efficiencyGainPct": 3.96,
+      "affectedRules": [
+        {
+          "ruleId": "rule-usr-sanat_set-1796215300662",
+          "skillId": "sanat_set",
+          "text": "El yapımı ahşap kenar kesimlerinde yumuşak doğal yan ışık açısını sabit tut",
+          "action": "removed",
+          "reason": "Prune Asistanı onayı: Az kullanılan kural (1 kullanım)"
+        }
+      ],
+      "createdAt": "2026-12-02T12:47:40.055Z"
+    },
+    {
+      "id": "ins-prn-1796215301199-vgwu",
+      "kind": "prune",
+      "trigger": "manual",
+      "summary": "Prune tamamlandı: Sanat & Set alanında 1 kural kaldırıldı.",
+      "savedChars": 98,
+      "efficiencyGainPct": 4.92,
+      "affectedRules": [
+        {
+          "ruleId": "rule-core-sanat_set-2",
+          "skillId": "sanat_set",
+          "text": "Keep prop layering minimal (max 2 supporting props) so the hero product silhouette stays dominant.",
+          "action": "removed",
+          "reason": "Bağlam bütçesi optimizasyonu (skill başına maks 4 kural)"
+        }
+      ],
+      "createdAt": "2026-12-02T12:41:41.199Z"
+    },
+    {
+      "id": "ins-usr-1796215300662-1m5k",
+      "kind": "optimized",
+      "trigger": "feedback",
+      "summary": "Sanat & Set için yeni özel kural eklendi (%94 başlangıç ağırlığı).",
+      "savedChars": 0,
+      "efficiencyGainPct": 0,
+      "affectedRules": [
+        {
+          "ruleId": "rule-usr-sanat_set-1796215300662",
+          "skillId": "sanat_set",
+          "text": "El yapımı ahşap kenar kesimlerinde yumuşak doğal yan ışık açısını sabit tut",
+          "action": "optimized",
+          "reason": "Kullanıcı tarafından öğretildi"
+        }
+      ],
+      "createdAt": "2026-12-02T12:41:40.662Z"
+    }
+  ],
+  "totalRuns": 1,
+  "totalPruned": 3,
+  "totalLearned": 4,
+  "lastPrunedAt": "2026-12-02T12:47:40.055Z",
+  "updatedAt": "2026-12-02T13:44:54.451Z"
+}

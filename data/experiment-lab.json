@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "findings": [
+    {
+      "id": "fnd-seed-hook-1",
+      "kind": "hook",
+      "stage": "planning",
+      "title": "İlk 1.5 sn Doğal Malzeme Tıkırtısı + Merak Sorusu",
+      "content": "Müzik başlamadan önce ahşap parçanın yerine oturma sesiyle aç, ardından \"Bu 5 mm detayı fark ettin mi?\" cümlesini ekle.",
+      "themeContext": "Ahşap puzzle & el yapımı tasarım ürünleri",
+      "origin": "playbook",
+      "status": "active",
+      "score": 91,
+      "uses": 4,
+      "wins": 3,
+      "createdAt": "2026-12-10T12:43:20.158Z",
+      "updatedAt": "2026-12-10T12:43:20.158Z"
+    },
+    {
+      "id": "fnd-seed-tech-1",
+      "kind": "technique",
+      "stage": "production",
+      "title": "45° Yandan Sıcak Atölye Işığı ile Doku Kabartma",
+      "content": "Tepe ışığı yerine 45° yandan 3400K yumuşak ana ışık kullanarak ahşap damarlarını ve lazer kesim kenarlarını görünür kıl.",
+      "themeContext": "Makro ürün çekimi & ilk kare tasarımı",
+      "origin": "playbook",
+      "status": "active",
+      "score": 89,
+      "uses": 5,
+      "wins": 4,
+      "createdAt": "2026-12-10T12:43:20.158Z",
+      "updatedAt": "2026-12-10T12:43:20.158Z"
+    },
+    {
+      "id": "fnd-seed-setting-1",
+      "kind": "setting",
+      "stage": "colab",
+      "title": "FLUX 22 Adım → MiniMax H3 Macro Push Zinciri",
+      "content": "Önce FLUX 3 Klein (steps: 22, guidance: 3.5) ile doku kilidi al, ardından MiniMax H3 (24fps, macro_push) ile deformasyonsuz hareket üret.",
+      "themeContext": "Colab Studio I2V ürün videoları",
+      "origin": "playbook",
+      "status": "active",
+      "score": 88,
+      "uses": 3,
+      "wins": 2,
+      "createdAt": "2026-12-10T12:43:20.158Z",
+      "updatedAt": "2026-12-10T12:43:20.158Z"
+    },
+    {
+      "id": "fnd-seed-exp-1",
+      "kind": "experiment",
+      "stage": "research",
+      "title": "Hediye Alıcısı Odaklı Etsy Başlık Hipotezi",
+      "content": "Başlığın ilk 40 karakterinde ürün adından hemen sonra \"Gift for Nature Lovers\" ifadesini koymanın tıklama oranına etkisini test et.",
+      "themeContext": "Etsy Q4 & yıl boyu hediye aramaları",
+      "origin": "manual",
+      "status": "active",
+      "score": 82,
+      "uses": 1,
+      "wins": 1,
+      "createdAt": "2026-12-10T12:43:20.158Z",
+      "updatedAt": "2026-12-10T12:43:20.158Z"
+    }
+  ],
+  "experiments": [],
+  "playbooks": [
+    {
+      "id": "pb-curated-asmr-craft",
+      "source": "curated_recipe",
+      "name": "El Yapımı Atölye & ASMR Lansman",
+      "tagline": "Ahşap, seramik ve dokunsal tasarım ürünlerinde ilk 2 saniyede el-malzeme temasıyla yüksek izlenme.",
+      "targetPlatform": "multi",
+      "hookTemplate": "Bu 5 mm gerçek ahşap tıkırtısını dinle — her parça tek tek elde zımparalandı.",
+      "visualMood": "Sıcak 3400K yan pencere ışığı, doğal keten ve ceviz tezgah, sığ alan derinliği",
+      "colabDefaults": {
+        "aspectRatio": "9:16",
+        "cameraMotion": "subtle_dolly_in",
+        "steps": 22
+      },
+      "provenMetricLabel": "Ort. 3.8x ROAS · %64 3sn tutunma",
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "stagePacks": [
+        {
+          "stage": "research",
+          "kind": "technique",
+          "title": "Hediye & Malzeme Arama Niyeti Çifti",
+          "content": "Etsy ilk 40 karakterde mutlaka somut malzeme + hediye alıcısı ikilisini geçir (örn. Wooden Botanical Puzzle Gift)."
+        },
+        {
+          "stage": "planning",
+          "kind": "hook",
+          "title": "Sessizlik + İlk Temas Kancası",
+          "content": "Müziksiz 0.8 sn doğal ahşap yerleşme sesiyle başla, hemen ardından tek cümle merak kancası ver."
+        },
+        {
+          "stage": "production",
+          "kind": "technique",
+          "title": "85mm Makro Sürgü & 2 Obje Kuralı",
+          "content": "Ürünü gölgede bırakacak kalabalık sahne kurma; kadrajda en fazla 2 destekleyici doğal obje kullan."
+        },
+        {
+          "stage": "colab",
+          "kind": "setting",
+          "title": "FLUX İlk Kare + MiniMax Yavaş Yaklaşma",
+          "content": "FLUX 3 Klein ile 22 adımda keskin doku ilk karesi al, ardından MiniMax H3 ile macro_push hareketi uygula."
+        },
+        {
+          "stage": "post",
+          "kind": "rule",
+          "title": "Doğal Foley Önceliği",
+          "content": "Arka plan müziğini -18dB altında tut; ürün temas sesi net duyulsun."
+        }
+      ]
+    },
+    {
+      "id": "pb-curated-gift-conversion",
+      "source": "curated_recipe",
+      "name": "Hediye Sezonu Yüksek Dönüşüm",
+      "tagline": "Kutu açılışı, duygu bağı ve net teklifle Etsy + Meta Ads satış dönüşümünü hızlandıran akış.",
+      "targetPlatform": "etsy",
+      "hookTemplate": "Sıradan hediyeleri unut — kutuyu açtığı an yüzündeki ifadeyi izle.",
+      "visualMood": "Yumuşak altın saat gün ışığı, kraft hediye kutusu, sıcak kurdele ve el yazısı kart",
+      "colabDefaults": {
+        "aspectRatio": "9:16",
+        "cameraMotion": "subtle_dolly_in",
+        "steps": 20
+      },
+      "provenMetricLabel": "Ort. 4.2x ROAS · Yüksek sepet oranı",
+      "createdAt": "2026-12-01T10:05:00.000Z",
+      "stagePacks": [
+        {
+          "stage": "research",
+          "kind": "rule",
+          "title": "Sezonluk Uzun Kuyruk Etiketler",
+          "content": "13 Etsy etiketinin en az 5 tanesini hediye vesilesine (anniversary, housewarming, mindful gift) ayır."
+        },
+        {
+          "stage": "planning",
+          "kind": "hook",
+          "title": "Problem → Sürpriz Kutu Açılışı",
+          "content": "İlk 2 saniyede \"Ne hediye alacağım?\" stresine değin, 3. saniyede ürünün açılışını göster."
+        },
+        {
+          "stage": "production",
+          "kind": "technique",
+          "title": "Üstten 60° Kutu Açılış Açısı",
+          "content": "Ellerin doğal hareketini gösteren sabit tepe-açılı çekimle ürün ölçeğini net hissettir."
+        },
+        {
+          "stage": "colab",
+          "kind": "setting",
+          "title": "Sıcak Kutu Açılış Dolly Ayarı",
+          "content": "subtle_dolly_in + 24fps ile kutu dokusu bozulmadan yumuşak sinematik yaklaşım üret."
+        },
+        {
+          "stage": "post",
+          "kind": "hook",
+          "title": "Kapanışta Kısıtlı Üretim Çağrısı",
+          "content": "Son 2 saniyede el yapımı sınırlı stok bilgisini sade alt yazı ile ver."
+        }
+      ]
+    },
+    {
+      "id": "pb-platform-reels-tiktok",
+      "source": "platform_preset",
+      "name": "Reels & TikTok 9:16 Dikey Hız Paketi",
+      "tagline": "İlk 1.5 saniyede hareket, 3 saniyede bir kadraj değişimi ve yüksek kaydetme oranı odaklı dikey kurgu.",
+      "targetPlatform": "instagram",
+      "hookTemplate": "İlk 3 saniyede fark edilen detay: bu parçayı ters çevirince ortaya çıkan gizli form.",
+      "visualMood": "Kontrastlı stüdyo kenar ışığı, temiz koyu veya taş zemin, üst/alt güvenli metin boşluğu",
+      "colabDefaults": {
+        "aspectRatio": "9:16",
+        "cameraMotion": "slow_orbit",
+        "steps": 18
+      },
+      "provenMetricLabel": "Dikey 9:16 · Hızlı tempo",
+      "createdAt": "2026-12-01T10:10:00.000Z",
+      "stagePacks": [
+        {
+          "stage": "planning",
+          "kind": "technique",
+          "title": "9:16 Güvenli Yazı Alanı Kuralı",
+          "content": "Üst %15 ve alt %22 alanı arayüz simgeleri için boş bırak, ürünü orta %60 odak bölgesinde tut."
+        },
+        {
+          "stage": "production",
+          "kind": "technique",
+          "title": "2.5 Saniye Ritim Kesmesi",
+          "content": "Her sahneyi 2.5–4 sn arası tut; izleyici sıkılmadan yeni kamera açısına geç."
+        },
+        {
+          "stage": "colab",
+          "kind": "setting",
+          "title": "Dikey Orbit Vurgusu",
+          "content": "9:16 kadrajda orbit_arc hareketiyle ürünün derinliğini ve katmanlarını tek klipte göster."
+        }
+      ]
+    },
+    {
+      "id": "pb-platform-etsy-vitrin",
+      "source": "platform_preset",
+      "name": "Etsy Vitrin & Sessiz Döngü Paketi",
+      "tagline": "Etsy ürün sayfasındaki 15 saniyelik sessiz video ve dönüşüm odaklı listeleme metni standartları.",
+      "targetPlatform": "etsy",
+      "hookTemplate": "Sessizde bile dokuyu anlatan 15 saniyelik kesintisiz ürün vitrini.",
+      "visualMood": "Doğal gün ışığı, gerçek renk doğruluğu, sıfır abartılı filtre",
+      "colabDefaults": {
+        "aspectRatio": "4:5",
+        "cameraMotion": "macro_pan_right",
+        "steps": 24
+      },
+      "provenMetricLabel": "Etsy 15sn sessiz loop uyumlu",
+      "createdAt": "2026-12-01T10:15:00.000Z",
+      "stagePacks": [
+        {
+          "stage": "research",
+          "kind": "rule",
+          "title": "Tekrar Etmeyen 13 Semantik Etiket",
+          "content": "Aynı kök kelimeyi 13 etikette gereksiz tekrarlama; eş anlamlı kullanım senaryolarına yay."
+        },
+        {
+          "stage": "production",
+          "kind": "technique",
+          "title": "Sessiz İzleme Netliği",
+          "content": "Etsy videoları sessiz oynar; ürün kalınlığını, eldeki boyutunu ve parça detayını sadece görüntüyle anlat."
+        },
+        {
+          "stage": "post",
+          "kind": "rule",
+          "title": "İlk 160 Karakterde Değer Özeti",
+          "content": "Açıklamanın ilk iki cümlesinde boyut, malzeme ve hediye kutusu bilgisini doğrudan yaz."
+        }
+      ]
+    },
+    {
+      "id": "pb-usr-1796906637567-0lg",
+      "source": "user_project",
+      "name": "Botanik 500 Parça — Makro ASMR & Altın Saa · Reçete",
+      "tagline": "Mat ceviz masa üzerinde gün batımı yan ışığıyla tek tek yerine oturan lazer kesim botanik ahşap puzzle parçalarının meditatif, dokunsal kısa",
+      "targetPlatform": "multi",
+      "hookTemplate": "I swapped 45 minutes of doomscrolling for this gradient puzzle—wait for that last shade to click in.",
+      "visualMood": "Warm golden-hour side window light, matte dark walnut studio desk, botanical laser-cut wooden jigsaw puzzle in muted sage green, terracotta, and warm cream ink, natural wood grain edge bevels, 35mm tactile editorial film aesthetic, shallow depth of field.",
+      "colabDefaults": {
+        "aspectRatio": "9:16",
+        "cameraMotion": "subtle_dolly_in",
+        "steps": 20
+      },
+      "stagePacks": [
+        {
+          "stage": "planning",
+          "kind": "hook",
+          "title": "Kazanan Açılış Kancası",
+          "content": "I swapped 45 minutes of doomscrolling for this gradient puzzle—wait for that last shade to click in."
+        },
+        {
+          "stage": "production",
+          "kind": "technique",
+          "title": "Açılış Sahne Yönü (Altın Işıkta Dağınık Parçalar)",
+          "content": "Vertical 9:16 cinema macro still shot on ARRI Alexa Mini LF with an 85mm macro prime lens at T2.8, 35-degree high close-up angle. On an oiled matte dark walnut tabletop with fine natural grain, natural artisan fingertips with unpolished nai"
+        }
+      ],
+      "provenMetricLabel": "5.1x ROAS · 0 medya",
+      "sourceProjectId": "PRJ-001",
+      "createdAt": "2026-12-10T12:43:57.567Z"
+    }
+  ],
+  "activePlaybookByProject": {
+    "PRJ-001": "pb-usr-1796906637567-0lg"
+  },
+  "updatedAt": "2026-12-10T12:43:57.568Z"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "trend-wooden-puzzle-2026",
+  "scannedAt": "2026-12-06T22:13:24.508Z",
+  "platformScope": "both",
+  "nicheFocus": "ahşap lazer puzzle, botanik illüstrasyon, hediye yapboz",
+  "headline": "2026 Ahşap Botanik Puzzle & Ekransız Akşam Hediyeleri Yükselişte",
+  "editorialSummary": "Etsy ve Pinterest aramalarında figürlü lazer kesim ahşap puzzle, sakin akşam rutini ve çerçevelenebilir botanik yapboz sorguları güçlü ivme gösteriyor.",
+  "trends": [
+    {
+      "id": "tr-botanical-whimsy",
+      "title": "Botanik ve Hayvan Figürlü Lazer Kesim Ahşap Puzzle",
+      "platform": "etsy",
+      "momentum": "peak",
+      "searchVolumeGrowthPercent": 42,
+      "summary": "Baykuş, yaprak ve mantar kesimli 500 parçalık botanik ahşap puzzle aramalarında belirgin artış var.",
+      "keywords": [
+        "botanical puzzle",
+        "wooden jigsaw",
+        "owl wood puzzle",
+        "nature art gift"
+      ],
+      "contentAngle": "Makro ahşap kenar detayı ve tek parçanın yerine oturma sesi",
+      "suggestedHook": "5 mm lazer kesim baykuş parçasının ahşaba oturduğu o tek sesi dinle.",
+      "suggestedEngine": "wan"
+    },
+    {
+      "id": "tr-screen-free-evening",
+      "title": "Ekransız Akşam Rutini & Çerçevelenebilir Puzzle Dekoru",
+      "platform": "pinterest",
+      "momentum": "rising",
+      "searchVolumeGrowthPercent": 34,
+      "summary": "Pinterest kullanıcıları bitince duvara asılan sıcak tonlu ahşap puzzle fikirlerini yoğun kaydediyor.",
+      "keywords": [
+        "screen free gift",
+        "wall art puzzle",
+        "cozy night gift",
+        "adult jigsaw"
+      ],
+      "contentAngle": "Biten yapbozun meşe çerçeveyle duvara geçiş öncesi/sonrası karesi",
+      "suggestedHook": "Bitince kutusuna kaldırmaya kıyamayacağın, doğrudan çerçevelik ahşap puzzle.",
+      "suggestedEngine": "wan"
+    },
+    {
+      "id": "tr-personalized-keepsake",
+      "title": "Kişiye Özel Yıldönümü ve Ev Hediyesi Ahşap Yapboz",
+      "platform": "both",
+      "momentum": "rising",
+      "searchVolumeGrowthPercent": 28,
+      "summary": "Klasik çerçeve yerine el yapımı ahşap kutulu kalıcı hediye aramaları sezon boyunca yüksek seyrediyor.",
+      "keywords": [
+        "anniversary gift",
+        "wooden gift box",
+        "handmade jigsaw",
+        "keepsake puzzle"
+      ],
+      "contentAngle": "Keten bez ve ahşap kutudan parça dökülüşüyle açılan hediye hikâyesi",
+      "suggestedHook": "Klasik bir çerçeve yerine akşamı birlikte geçirten el yapımı ahşap hediye.",
+      "suggestedEngine": "minimax"
+    }
+  ],
+  "sources": []
+}

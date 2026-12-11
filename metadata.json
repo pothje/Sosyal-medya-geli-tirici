@@ -1,0 +1,6 @@
+{
+  "name": "ParçaStrateji — Etsy Puzzle Trafik Rehberi",
+  "description": "Etsy puzzle mağazaları için 2025–2026 güncel algoritma stratejileri, başlık ve 13 etiket denetleyici, Pinterest/TikTok kanca üreticisi, ROAS hesaplayıcı ve 90 günlük büyüme planı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

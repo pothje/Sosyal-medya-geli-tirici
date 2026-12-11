@@ -1,0 +1,106 @@
+{
+  "id": "EAA-1796774000563",
+  "projectId": "PRJ-001",
+  "fetchedAt": "2026-12-08T23:53:20.563Z",
+  "sourceMode": "rss_synthesis",
+  "alertLevel": "elevated",
+  "headline": "2026 Etsy Semantik Arama Optimizasyonu",
+  "summary": "2026 yılında Etsy, geleneksel anahtar kelime eşleşmesinden 'niyet bazlı AI keşfine' evrilmiştir. İlk 40 karakter artık sadece SEO değil, yapay zekanın görsel içerik (ASMR, meditasyon) ve ürün türü arasındaki bağı kurması için 'ürün kimliği' görevi görmektedir.",
+  "signals": [
+    {
+      "id": "sig-1796774000563-1",
+      "factor": "Semantic AI Discovery",
+      "impact": "high",
+      "updateSummary": "Arama algoritması artık 'botanik puzzle' gibi terimleri; 'stres azaltıcı', 'meditatif hobi' gibi kullanıcı ihtiyaçlarıyla eşleştiriyor.",
+      "actionCue": "Başlığa ürünün duygusal faydasını ve estetiğini ekleyin."
+    },
+    {
+      "id": "sig-1796774000563-2",
+      "factor": "Head-loading (First 40 Chars)",
+      "impact": "critical",
+      "updateSummary": "Mobil cihazlarda görünürlük ve yapay zeka indeksleme için en önemli 40 karakter, doğrudan ana ürünü tanımlamalıdır.",
+      "actionCue": "İlk 40 karakteri marka adından arındırıp ürünün en belirgin niteliğiyle başlatın."
+    },
+    {
+      "id": "sig-1796774000563-3",
+      "factor": "Attribute Alignment",
+      "impact": "high",
+      "updateSummary": "Kategori ve özelliklerin (renk, malzeme, tema) doğru girilmesi, 'Hediye Bulucu' özelliğinde çıkmayı sağlar.",
+      "actionCue": "Listeleme panellerindeki tüm detayları eksiksiz doldurun."
+    }
+  ],
+  "adjustments": {
+    "suggestedTitle": "Wooden Botanical Puzzle 500 Piece, Meditation Art for Adults, Aesthetic Nature Jigsaw, Eco Friendly Hobby, Unique Gift for Her or Him",
+    "titleReason": "İlk 40 karakterde doğrudan 'Wooden Botanical Puzzle' ile AI eşleşmesini garantiledik, ardından hedef kitle ve kullanım amacını (Meditation, Gift) ekleyerek uzun kuyruklu aramaları yakaladık.",
+    "tagsToAdd": [
+      {
+        "tag": "botanical puzzle",
+        "category": "Theme",
+        "searchIntent": "Specific",
+        "reason": "Ana ürün kimliği."
+      },
+      {
+        "tag": "meditation gift",
+        "category": "Occasion/Intent",
+        "searchIntent": "Emotional",
+        "reason": "Stres azaltıcı ürün arayanlar için."
+      },
+      {
+        "tag": "wooden jigsaw",
+        "category": "Material",
+        "searchIntent": "High-intent",
+        "reason": "Lazer kesim ahşap puzzle arayanlar için."
+      },
+      {
+        "tag": "aesthetic hobby",
+        "category": "Niche",
+        "searchIntent": "Broad",
+        "reason": "Görsel ve estetik odaklı aramalarda etkili."
+      },
+      {
+        "tag": "nature lover gift",
+        "category": "Recipient",
+        "searchIntent": "Gift-focused",
+        "reason": "Hediye keşif algoritması için."
+      }
+    ],
+    "tagsToReplace": [
+      {
+        "currentTag": "none existing",
+        "replacementTag": "laser cut puzzle",
+        "reason": "Teknik üretim yöntemiyle arama hacmini yakalamak."
+      },
+      {
+        "currentTag": "none existing",
+        "replacementTag": "asmr activity",
+        "reason": "Videodaki dokunsal ve meditatif öğeyi arayan kitleye ulaşmak."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Etsy - Shop for handmade, vintage, custom, and unique gifts for everyone",
+      "uri": "https://www.etsy.com/"
+    },
+    {
+      "title": "Etsy België - Shop voor handgemaakte, vintage, custom en unieke cadeaus ...",
+      "uri": "https://www.etsy.com/be/"
+    },
+    {
+      "title": "Alle categorieën - Etsy België",
+      "uri": "https://www.etsy.com/be/c"
+    },
+    {
+      "title": "Sign in - Etsy",
+      "uri": "https://www.etsy.com/signin"
+    },
+    {
+      "title": "400 Best AI Prompts for Etsy Shop Owners (Free, 2026) - Fello AI",
+      "uri": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5DdVE0ckNkcXA1Q0tLRjlkcTMzLXBSU3NUckxZMHZwY1JlT1c1MHpLU3B5Y0VzZGIxSUpCc0RVN0d1WVR3T2ZrQ2VZTlR1SHdaaHpXX215cE5JZ0pKbngwdXc3Z1ZadEdnY3NXX0NYbHVweTF4dlFKOV93?oc=5"
+    },
+    {
+      "title": "Backlinks vs Brand Mentions: The Off-Page SEO Evolution Reshaping Digital Strategy in 2026 - Search Atlas",
+      "uri": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOd0hfLVVUbmpMbWMyZnRfSGNjSTc5d19NOThWdFhaTWFMY0tqbnZScFVRVGs4UlhXY0hBZlh3RFBwNHdZNWlaRTN3WTRRd2o3WmFpRmdINGVXTFk1UmNJcnhYc1daMktkRTNodUR0VGJoQUJhdG5vQlRWaXBXbTV5cWtpSkhkT0dhM2E0?oc=5"
+    }
+  ]
+}

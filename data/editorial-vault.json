@@ -1,0 +1,249 @@
+[
+  {
+    "id": "NOT-001",
+    "title": "Botanik Ahşap Figürlü Puzzle — Son Parça ASMR Açılışı",
+    "status": "prompt_ready",
+    "format": "reels_9_16",
+    "targetVideoModel": "wan",
+    "tags": [
+      "ahşap puzzle",
+      "asmr",
+      "hediye kutusu"
+    ],
+    "architecture": {
+      "concept": "Seri üretim karton puzzle algısını ilk 3 saniyede kıran, 5 mm lazer kesim huş ağacı dokusunu ve kuş/yaprak figürlü (whimsy) parçaların tatmin edici yerleşimini gösteren dikey reklam videosu.",
+      "hook": "Görsel kanca: Ahşap kutu kapağı açılır, avuç içinde tek bir baykuş figürlü parça makro odakta döner. Ekran metni: \"Bu sıradan bir karton puzzle değil.\"",
+      "visualDirection": "Traverten taş masa yüzeyi, doğal sabah pencere ışığı, yumuşak keten peçete ve sıcak ahşap hatıra kutusu. Renk paleti: doğal huş kremi, orman yeşili, mat toprak tonları.",
+      "cameraAndLighting": "Açılışta 45° makro yakın çekim (85mm sığ alan derinliği), orta sahnede sabit tepeden (90° top-down) parça yerleşimi, finalde yavaş geri çekilme (pull-back). Yan pencereden yumuşak doğal ışık.",
+      "audioAndPacing": "Konuşmasız saf ASMR: ahşap parça tıkırtısı, kutu kapağı sesi ve son parçanın net \"tık\" oturma anı. Toplam 16 saniye, 4 ritmik sahne.",
+      "ctaAndDistribution": "Son 3 saniyede kapalı ahşap kutu üzerinde yumuşak metin: \"Kişiye özel hediye kutusuyla Etsy mağazamızda.\" Reels, TikTok ve Pinterest Video Pin için ortak master klip."
+    },
+    "promptPack": {
+      "compiledAt": "2026-11-27T10:00:00.000Z",
+      "targetModel": "wan",
+      "promptLanguage": "en_with_tr_notes",
+      "aspectRatio": "9:16",
+      "estimatedDuration": "16 saniye (4 sahne)",
+      "visualConsistencyAnchor": "Editorial tabletop macro cinematography of a handcrafted 5mm laser-cut birch wood botanical jigsaw puzzle on a pale matte travertine stone table, soft morning side window daylight, subtle warm wood grain, muted sage green and cream palette, 85mm shallow depth of field, natural filmic grain, clean minimalist studio aesthetic, 9:16 vertical frame.",
+      "negativePrompt": "plastic gloss, neon lights, warped fingers, melted puzzle edges, distorted text overlays, oversaturated cartoon colors, cluttered background, shaky handheld motion, watermark",
+      "scenes": [
+        {
+          "sceneNumber": 1,
+          "timecode": "0:00–0:04",
+          "role": "Kanca & Dokunsal Açılış",
+          "cameraMovement": "Yavaş makro yaklaşma (45° açı, sığ odak)",
+          "lighting": "Soldan yumuşak sabah gün ışığı, doğal gölge konturu",
+          "imagePrompt": "Vertical 9:16 editorial macro photograph, artisan fingers lifting a single owl-shaped laser-cut birch wood puzzle piece out of a minimalist wooden keepsake box on a pale travertine table, botanical illustration printed with matte finish, soft directional morning sunlight, crisp 5mm wood edge texture, 85mm lens f/2.0.",
+          "videoPrompt": "Vertical 9:16 slow cinematic macro shot: artisan hand gently lifts an owl-shaped 5mm wooden puzzle piece from a rustic birch keepsake box on a travertine table and turns it slowly toward soft morning window light, showcasing crisp laser-cut wooden edges and matte botanical artwork, smooth subtle push-in camera motion, hyper-realistic natural physics.",
+          "onScreenText": "Bu sıradan bir karton puzzle değil.",
+          "audioCue": "Yakın mikrofon ahşap kutu kapağı sürtünme ve hafif parça tıkırtısı"
+        },
+        {
+          "sceneNumber": 2,
+          "timecode": "0:04–0:08",
+          "role": "Figürlü Parça Detay Turu",
+          "cameraMovement": "Tepeden 90° yavaş yatay kaydırma (overhead slide)",
+          "lighting": "Dengeli dağınık gün ışığı, parlamasız mat yüzey",
+          "imagePrompt": "Vertical 9:16 top-down flatlay photograph of five irregular whimsy-shaped wooden puzzle pieces shaped like a fern leaf, mushroom, fox, and songbird arranged neatly beside a half-completed botanical jigsaw puzzle on travertine stone, natural linen cloth at edge, editorial daylight.",
+          "videoPrompt": "Vertical 9:16 locked overhead camera gliding smoothly from left to right across a pale travertine table, revealing five whimsical laser-cut wooden puzzle pieces shaped like leaves, mushrooms, and birds laid beside a half-finished botanical wooden jigsaw, crisp matte surface, calm rhythmic motion.",
+          "onScreenText": "Her parçada gizli doğa figürleri",
+          "audioCue": "Tahta parçaların taş masaya yumuşak dizilme sesi"
+        },
+        {
+          "sceneNumber": 3,
+          "timecode": "0:08–0:13",
+          "role": "Tatmin Edici Son Parça Anı",
+          "cameraMovement": "Sabit 35° yakın plan, son parçaya keskin odak",
+          "lighting": "Sıcak yan ışık, parça birleşim çizgilerini vurgulayan kontrast",
+          "imagePrompt": "Vertical 9:16 close-up editorial shot of a human hand hovering one final wooden botanical puzzle piece directly above the single remaining empty slot in a completed intricate wooden jigsaw puzzle on a travertine table, serene natural daylight, tack-sharp focus on the wood interlocking contours.",
+          "videoPrompt": "Vertical 9:16 close-up static shot with micro depth shift: a hand lowers the final intricate wooden puzzle piece into the last gap of a botanical jigsaw puzzle on a travertine desk, clicking cleanly and flush into place, fingers gently smoothing across the finished matte wooden surface, organic lighting.",
+          "onScreenText": "500 parça · Ekran detoksu",
+          "audioCue": "Net, tatmin edici ahşap \"tık\" oturma sesi + hafif el sürme sesi"
+        },
+        {
+          "sceneNumber": 4,
+          "timecode": "0:13–0:16",
+          "role": "Hediye Sunumu & Kapanış CTA",
+          "cameraMovement": "Yavaş yukarı ve geriye açılan final çekimi (slow pull-back)",
+          "lighting": "Geniş pencere ışığı, sıcak davetkâr atmosfer",
+          "imagePrompt": "Vertical 9:16 editorial hero shot of the completed botanical wooden jigsaw puzzle next to its engraved birch wood gift box and a ceramic mug of tea on a sunlit travertine table, clean airy composition with negative space at top for caption, magazine quality.",
+          "videoPrompt": "Vertical 9:16 gentle slow pull-back revealing the completed botanical wooden jigsaw puzzle resting beside its engraved wooden gift box and a warm ceramic cup on a sunlit travertine table, soft morning dust motes in natural light, peaceful luxury craft atmosphere.",
+          "onScreenText": "Hediye kutusuyla profildeki linkte",
+          "audioCue": "Sıcak akustik bitiş notası veya yumuşak sessizliğe geçiş"
+        }
+      ],
+      "directorChecklist": [
+        "Tüm 4 sahneyi üretirken üstteki Görsel Tutarlılık Çıpasını her promptun stil referansı olarak koruyun.",
+        "I2V (Image-to-Video) akışında önce her sahnenin Görsel Promptunu üretip en temiz kareyi video modeline referans verin.",
+        "Video kurgusunda 3. sahnenin son parça oturma anına temiz ahşap klik sesi yerleştirin."
+      ]
+    },
+    "createdAt": "2026-11-26T09:15:00.000Z",
+    "updatedAt": "2026-11-29T01:05:39.545Z",
+    "shotList": [
+      {
+        "id": "shot-001-1",
+        "cameraAngle": "close_up",
+        "durationSec": 4,
+        "description": "Ahşap kutu kapağı açılır, avuç içinde baykuş figürlü parça döner"
+      },
+      {
+        "id": "shot-001-2",
+        "cameraAngle": "detail",
+        "durationSec": 4,
+        "description": "5 mm lazer kesim huş dokusu ve 5 farklı doğa figürlü parça makro turu"
+      },
+      {
+        "id": "shot-001-3",
+        "cameraAngle": "close_up",
+        "durationSec": 5,
+        "description": "Son parçanın yerine net \"tık\" sesiyle oturması ve elin yüzeyde gezmesi"
+      },
+      {
+        "id": "shot-001-4",
+        "cameraAngle": "wide",
+        "durationSec": 3,
+        "description": "Tamamlanmış puzzle, gravürlü hediye kutusu ve seramik fincan geniş çekim final"
+      }
+    ],
+    "recordingDate": null,
+    "productionPrep": [
+      {
+        "id": "prep-lighting-key",
+        "category": "lighting",
+        "label": "Doğal Pencere / Ana Işık Kurulumu",
+        "detail": "Yumuşak yan gün ışığı veya difüzörlü LED sabitlendi, yüzey parlaması kontrol edildi.",
+        "checked": false
+      },
+      {
+        "id": "prep-lighting-wb",
+        "category": "lighting",
+        "label": "Renk Sıcaklığı & Pozlama Kilidi",
+        "detail": "Beyaz dengesi (5200K–5600K) sabitlendi; ahşap ve baskı tonlarında titreşim yok.",
+        "checked": false
+      },
+      {
+        "id": "prep-puzzle-pieces",
+        "category": "puzzle_pieces",
+        "label": "Puzzle Parçaları & Figür Kontrolü",
+        "detail": "Tüm parçalar ve özel figürlü (whimsy) parçalar tozsuz, eksiksiz ve sıraya dizili.",
+        "checked": false
+      },
+      {
+        "id": "prep-puzzle-box",
+        "category": "puzzle_pieces",
+        "label": "Hediye Kutusu & Masa Yüzeyi",
+        "detail": "Kutu kapağı, taş/keten yüzey ve tamamlayıcı aksesuarlar temizlenip kadraja yerleştirildi.",
+        "checked": false
+      },
+      {
+        "id": "prep-camera-stab",
+        "category": "camera_stabilization",
+        "label": "Tripod / Tepeden Kol Stabilizasyonu",
+        "detail": "Tripod veya 90° tepeden kol kilitlendi; yakın çekimde kamera sarsıntısı yok.",
+        "checked": false
+      },
+      {
+        "id": "prep-audio-focus",
+        "category": "set_audio",
+        "label": "Makro Odak & ASMR Ses Testi",
+        "detail": "Manuel odak kilitlendi; parça oturma sesi için ortam gürültüsü kapatılıp test kaydı alındı.",
+        "checked": false
+      }
+    ]
+  },
+  {
+    "id": "NOT-002",
+    "title": "Kişiselleştirilmiş Evcil Hayvan Portresi — Duygusal Hediye Hikâyesi",
+    "status": "idea_note",
+    "format": "gallery_4_5",
+    "targetVideoModel": "minimax_h3",
+    "tags": [
+      "evcil hayvan",
+      "kişiye özel",
+      "hediye"
+    ],
+    "architecture": {
+      "concept": "Telefon ekranındaki sevimli bir köpek fotoğrafının, el yapımı kutulu puzzle hediyesine dönüşümünü gösteren sıcak ve güven veren hediye hikâyesi.",
+      "hook": "İlk karede telefon ekranında Golden Retriever fotoğrafı, hızlı yumuşak geçişle masada aynı portrenin tamamlanmış puzzle hali. Metin: \"En sevdiği fotoğrafı unutulmaz bir hediyeye dönüştür.\"",
+      "visualDirection": "Açık meşe ahşap masa, keten kurdeleli hediye kutusu, sıcak krem ve bal tonları. Yüz veya metin bozulmasını önlemek için yakın plan eller ve net baskı dokusu.",
+      "cameraAndLighting": "Kontrollü yavaş kamera yaklaşımı (dolly-in) ve sabit tepeden dönüşüm karesi. Sıcak ikindi pencere ışığı, yumuşak yansımasız baskı yüzeyi.",
+      "audioAndPacing": "Hafif akustik piyano fonu + kurdele çözülme ve kutu açılma sesi. 14 saniye, 4 net sahne.",
+      "ctaAndDistribution": "Etsy ürün videosu (4:5) ve Instagram reklam karesi olarak kullan; kapanışta \"Fotoğrafını gönder, 3 günde hazırlayalım\" mesajını ekle."
+    },
+    "promptPack": null,
+    "createdAt": "2026-11-27T08:30:00.000Z",
+    "updatedAt": "2026-11-27T08:30:00.000Z",
+    "shotList": [
+      {
+        "id": "shot-002-1",
+        "cameraAngle": "close_up",
+        "durationSec": 3,
+        "description": "Telefon ekranında Golden Retriever portresi ve hızlı geçiş başlangıcı"
+      },
+      {
+        "id": "shot-002-2",
+        "cameraAngle": "overhead",
+        "durationSec": 4,
+        "description": "Keten kurdele çözülür, hediye kutusu tepeden açılır"
+      },
+      {
+        "id": "shot-002-3",
+        "cameraAngle": "detail",
+        "durationSec": 4,
+        "description": "Köpek portresinin mat baskı dokusu ve parça birleşim detayı"
+      },
+      {
+        "id": "shot-002-4",
+        "cameraAngle": "wide",
+        "durationSec": 3,
+        "description": "Açık meşe masada tamamlanmış puzzle ve hediye kutusu genel kapanış"
+      }
+    ],
+    "recordingDate": null,
+    "productionPrep": [
+      {
+        "id": "prep-lighting-key",
+        "category": "lighting",
+        "label": "Doğal Pencere / Ana Işık Kurulumu",
+        "detail": "Yumuşak yan gün ışığı veya difüzörlü LED sabitlendi, yüzey parlaması kontrol edildi.",
+        "checked": false
+      },
+      {
+        "id": "prep-lighting-wb",
+        "category": "lighting",
+        "label": "Renk Sıcaklığı & Pozlama Kilidi",
+        "detail": "Beyaz dengesi (5200K–5600K) sabitlendi; ahşap ve baskı tonlarında titreşim yok.",
+        "checked": false
+      },
+      {
+        "id": "prep-puzzle-pieces",
+        "category": "puzzle_pieces",
+        "label": "Puzzle Parçaları & Figür Kontrolü",
+        "detail": "Tüm parçalar ve özel figürlü (whimsy) parçalar tozsuz, eksiksiz ve sıraya dizili.",
+        "checked": false
+      },
+      {
+        "id": "prep-puzzle-box",
+        "category": "puzzle_pieces",
+        "label": "Hediye Kutusu & Masa Yüzeyi",
+        "detail": "Kutu kapağı, taş/keten yüzey ve tamamlayıcı aksesuarlar temizlenip kadraja yerleştirildi.",
+        "checked": false
+      },
+      {
+        "id": "prep-camera-stab",
+        "category": "camera_stabilization",
+        "label": "Tripod / Tepeden Kol Stabilizasyonu",
+        "detail": "Tripod veya 90° tepeden kol kilitlendi; yakın çekimde kamera sarsıntısı yok.",
+        "checked": false
+      },
+      {
+        "id": "prep-audio-focus",
+        "category": "set_audio",
+        "label": "Makro Odak & ASMR Ses Testi",
+        "detail": "Manuel odak kilitlendi; parça oturma sesi için ortam gürültüsü kapatılıp test kaydı alındı.",
+        "checked": false
+      }
+    ]
+  }
+]

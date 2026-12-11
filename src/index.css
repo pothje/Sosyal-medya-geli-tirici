@@ -1,0 +1,502 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Nocturne Wood & Botanical Atelier — Charred Walnut, Warm Cedar, Sage & Linen Ivory */
+  --color-shell: #0E0B09;
+  --color-canvas: #14100D;
+  --color-surface: #1A1511;
+  --color-surface-raised: #231C16;
+  --color-surface-subtle: #15110E;
+
+  --color-panel: #130F0C;
+  --color-panel-feed: #110D0A;
+  --color-panel-card: #1C1712;
+
+  --color-rule: rgba(242, 232, 213, 0.09);
+  --color-rule-strong: rgba(242, 232, 213, 0.17);
+
+  --color-ink: #F5F1E8;
+  --color-ink-secondary: #C9BFA9;
+  --color-ink-muted: #938773;
+
+  --color-accent: #D98A46;
+  --color-accent-strong: #E8A05E;
+  --color-accent-soft: rgba(217, 138, 70, 0.16);
+  --color-gold-luminous: #DFB56E;
+
+  --color-ready: #73B87E;
+  --color-ready-soft: rgba(115, 184, 126, 0.14);
+}
+
+@layer base {
+  html, body, #root { height: 100%; min-height: 100%; }
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--color-ink);
+    background-color: var(--color-shell);
+    letter-spacing: -0.005em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* ============================================================================
+   RAZOR-SHARP ASYMMETRIC TACTILE BUTTON PHYSICS
+   Unlayered intentionally so utility classes like `transition-colors` never
+   strip `transform` / `box-shadow` transitions or introduce sluggish lag.
+   Press-in snaps in 28ms (<2 frames @ 60Hz); hover lifts in 85ms; release
+   rebounds cleanly in 110ms with taut deceleration.
+   ============================================================================ */
+:root {
+  --btn-press-ms: 28ms;
+  --btn-hover-ms: 85ms;
+  --btn-release-ms: 110ms;
+  --btn-card-hover-ms: 110ms;
+  --btn-card-press-ms: 36ms;
+  --btn-ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --btn-ease-release: cubic-bezier(0.18, 0.9, 0.24, 1);
+}
+
+button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--btn-release-ms) var(--btn-ease-release),
+    box-shadow var(--btn-release-ms) var(--btn-ease-release),
+    filter 75ms ease-out,
+    background-color 80ms ease-out,
+    border-color 80ms ease-out,
+    color 75ms ease-out,
+    opacity 80ms ease-out;
+}
+
+button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(217, 138, 70, 0.28);
+}
+
+button:where(:not(:disabled)):hover {
+  transition-duration: var(--btn-hover-ms), var(--btn-hover-ms), 65ms, 70ms, 70ms, 65ms, 70ms;
+}
+
+button:where(:not(:disabled):not([role="menuitem"])):active {
+  transition:
+    transform var(--btn-press-ms) var(--btn-ease-press),
+    box-shadow var(--btn-press-ms) var(--btn-ease-press),
+    filter 24ms linear,
+    background-color 40ms ease-out,
+    border-color 40ms ease-out,
+    color 40ms ease-out;
+  transform: translate3d(0, 1px, 0) scale(0.958);
+  filter: brightness(0.95);
+}
+
+button[role="menuitem"]:where(:not(:disabled)):active {
+  transition:
+    transform var(--btn-press-ms) var(--btn-ease-press),
+    background-color 35ms ease-out;
+  background-color: rgba(242, 232, 213, 0.14);
+  transform: scale(0.985);
+}
+
+/* Unified Tactile Button Tiers — Mechanical-Switch Lift, Grounded Shadow & Instant Detent */
+.btn-tactile {
+  will-change: transform, box-shadow, filter;
+  filter: brightness(1);
+}
+
+.btn-tactile-primary {
+  box-shadow:
+    0 4px 12px -3px rgba(0, 0, 0, 0.78),
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+.btn-tactile-primary:not(:disabled):hover {
+  transform: translate3d(0, -1.5px, 0) scale(1.022);
+  filter: brightness(1.04);
+  box-shadow:
+    0 12px 24px -5px rgba(0, 0, 0, 0.90),
+    0 3px 14px -2px rgba(217, 138, 70, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+.btn-tactile-primary:not(:disabled):active {
+  transform: translate3d(0, 1.5px, 0) scale(0.952);
+  filter: brightness(0.93);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.92),
+    inset 0 2px 6px rgba(0, 0, 0, 0.44);
+}
+
+.btn-tactile-secondary {
+  box-shadow:
+    0 3px 10px -3px rgba(0, 0, 0, 0.68),
+    0 1px 0 rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 244, 224, 0.11);
+}
+.btn-tactile-secondary:not(:disabled):hover {
+  transform: translate3d(0, -1.5px, 0) scale(1.02);
+  filter: brightness(1.03);
+  box-shadow:
+    0 10px 22px -5px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(217, 138, 70, 0.40),
+    inset 0 1px 0 rgba(255, 244, 224, 0.22);
+}
+.btn-tactile-secondary:not(:disabled):active {
+  transform: translate3d(0, 1.5px, 0) scale(0.952);
+  filter: brightness(0.94);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.88),
+    inset 0 2px 6px rgba(0, 0, 0, 0.60);
+}
+
+.btn-tactile-ghost:not(:disabled):hover {
+  transition-duration: 80ms, 80ms, 60ms, 65ms, 65ms, 60ms, 65ms;
+  transform: translate3d(0, -1px, 0) scale(1.024);
+  filter: brightness(1.04);
+}
+.btn-tactile-ghost:not(:disabled):active {
+  transform: translate3d(0, 1px, 0) scale(0.942);
+  filter: brightness(0.92);
+}
+
+.btn-tactile-tab:not(:disabled):hover {
+  transform: translate3d(0, -1.5px, 0) scale(1.018);
+  filter: brightness(1.03);
+  box-shadow:
+    0 10px 20px -5px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(242, 232, 213, 0.24),
+    inset 0 1px 0 rgba(255, 244, 224, 0.20);
+}
+.btn-tactile-tab.btn-tactile-selected,
+.btn-tactile-tab[data-active="true"],
+.btn-tactile-tab[aria-selected="true"],
+.btn-tactile-tab[aria-pressed="true"] {
+  box-shadow:
+    0 8px 20px -5px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(229, 141, 69, 0.42),
+    inset 0 1px 0 rgba(255, 244, 224, 0.26);
+}
+.btn-tactile-tab:not(:disabled):active {
+  transform: translate3d(0, 1.5px, 0) scale(0.952);
+  filter: brightness(0.94);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.90),
+    inset 0 2px 6px rgba(0, 0, 0, 0.58);
+}
+
+.btn-tactile:not(:disabled):active {
+  transition:
+    transform var(--btn-press-ms) var(--btn-ease-press),
+    box-shadow var(--btn-press-ms) var(--btn-ease-press),
+    filter 24ms linear,
+    background-color 40ms ease-out,
+    border-color 40ms ease-out,
+    color 40ms ease-out;
+}
+
+.btn-tactile-card {
+  transition-duration: 125ms, 125ms, 85ms, 90ms, 90ms, 85ms, 90ms;
+}
+.btn-tactile-card:not(:disabled):hover {
+  transition-duration: var(--btn-card-hover-ms), var(--btn-card-hover-ms), 80ms, 85ms, 85ms, 80ms, 85ms;
+  transform: translate3d(0, -3.5px, 0) scale(1.014);
+  filter: brightness(1.02);
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(229, 141, 69, 0.44);
+}
+.btn-tactile-card:not(:disabled):active {
+  transition-duration: var(--btn-card-press-ms), var(--btn-card-press-ms), 28ms, 45ms, 45ms, 45ms;
+  transform: translate3d(0, 1px, 0) scale(0.974);
+  filter: brightness(0.96);
+  box-shadow:
+    0 6px 16px -6px rgba(0, 0, 0, 0.90),
+    inset 0 2px 7px rgba(0, 0, 0, 0.42);
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+.studio-panel-texture {
+  background-color: var(--color-panel-feed);
+  background-image:
+    radial-gradient(900px circle at 12% -6%, rgba(217, 138, 70, 0.07) 0%, transparent 56%),
+    radial-gradient(820px circle at 88% 108%, rgba(115, 184, 126, 0.06) 0%, transparent 58%);
+}
+
+:root { --impasto-soft-edge: 2px; }
+
+/* Sculptural 3D Impasto Perimeter Ring Masks — True Concentric Rounded-Rect Geometry
+   Uses content-box vs border-box exclude masking so the impasto paint stroke follows
+   ANY border-radius smoothly around all four π/2 corner arcs with zero bald corners. */
+.impasto-soft-frame-thin,
+.impasto-soft-frame-medium,
+.impasto-soft-frame-gallery,
+.impasto-soft-frame-feather-thin,
+.impasto-soft-frame-feather-medium,
+.impasto-soft-frame-feather-gallery {
+  box-sizing: border-box;
+  border-radius: inherit;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-origin: content-box, border-box;
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-origin: content-box, border-box;
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+.impasto-soft-frame-thin { padding: 2px; }
+.impasto-soft-frame-medium { padding: 3px; }
+.impasto-soft-frame-gallery { padding: 4px; }
+.impasto-soft-frame-feather-thin { padding: 3.5px; }
+.impasto-soft-frame-feather-medium { padding: 5px; }
+.impasto-soft-frame-feather-gallery { padding: 6.5px; }
+
+.impasto-organic-sweep {
+  -webkit-mask-image: radial-gradient(ellipse 88% 82% at 94% 6%, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.74) 100%), radial-gradient(ellipse 84% 78% at 6% 94%, #000 0%, rgba(0,0,0,.90) 52%, rgba(0,0,0,.76) 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 88% 82% at 94% 6%, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.74) 100%), radial-gradient(ellipse 84% 78% at 6% 94%, #000 0%, rgba(0,0,0,.90) 52%, rgba(0,0,0,.76) 100%);
+  mask-composite: intersect;
+}
+
+.impasto-light-sheen {
+  background:
+    radial-gradient(380px circle at var(--impasto-light-x, 84%) var(--impasto-light-y, 14%), rgba(255,239,209,.36) 0%, rgba(217,138,70,.18) 38%, transparent 72%),
+    radial-gradient(290px circle at calc(100% - var(--impasto-light-x, 84%)) calc(100% - var(--impasto-light-y, 14%)), rgba(115,184,126,.16) 0%, transparent 68%);
+  mix-blend-mode: screen;
+}
+.impasto-blend-screen { mix-blend-mode: screen; }
+
+/* Edge & Seam Masks — Tapered Safely Clear of Rounded Corner Arcs */
+.impasto-mask-hero-canvas {
+  box-sizing: border-box;
+  border-radius: inherit;
+  padding: 2.5px;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-origin: content-box, border-box;
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-origin: content-box, border-box;
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+.impasto-mask-hero-edge, .impasto-mask-stage-edge, .impasto-mask-drawer-edge-right {
+  -webkit-mask-image: linear-gradient(to left, #000 0, rgba(0,0,0,.55) 55%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, #000 0, rgba(0,0,0,.55) 55%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.impasto-mask-stage-edge-left, .impasto-mask-drawer-edge-left {
+  -webkit-mask-image: linear-gradient(to right, #000 0, rgba(0,0,0,.55) 55%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, #000 0, rgba(0,0,0,.55) 55%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.impasto-mask-drawer-seam-h, .impasto-mask-top-seam {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.55) 1px, #000 var(--impasto-soft-edge), #000 calc(100% - var(--impasto-soft-edge)), rgba(0,0,0,.55) calc(100% - 1px), transparent 100%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.55) 1px, #000 var(--impasto-soft-edge), #000 calc(100% - var(--impasto-soft-edge)), rgba(0,0,0,.55) calc(100% - 1px), transparent 100%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.impasto-mask-corner-bloom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.48) 55%, transparent 100%), linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.48) 55%, transparent 100%), linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Shared SVG Mask Sizing */
+.impasto-brush-divider-v, .impasto-brush-divider-h, .impasto-brush-divider-h-0, .impasto-brush-divider-h-1, .impasto-brush-divider-h-2, .impasto-brush-tab-stroke, .impasto-tab-bg-mask-0, .impasto-tab-bg-mask-1, .impasto-tab-bg-mask-2, .impasto-tab-bg-mask-3, .impasto-status-ring-rim-mask {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.impasto-brush-divider-v {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 400' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.48' d='M12 2 C18 42 5 92 16 148 C21 196 6 258 17 318 C19 356 12 386 12 398 C9 384 4 348 6 308 C9 252 3 198 8 144 C11 94 5 44 12 2 Z'/%3E%3Cpath fill='%23000' d='M12 6 C15 44 8 92 13.5 148 C17.5 196 9 258 14.5 318 C16 354 11.5 382 12 394 C10.5 380 7.5 348 9 308 C11.5 252 6.5 198 10.5 144 C13 94 8.5 44 12 6 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 400' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.48' d='M12 2 C18 42 5 92 16 148 C21 196 6 258 17 318 C19 356 12 386 12 398 C9 384 4 348 6 308 C9 252 3 198 8 144 C11 94 5 44 12 2 Z'/%3E%3Cpath fill='%23000' d='M12 6 C15 44 8 92 13.5 148 C17.5 196 9 258 14.5 318 C16 354 11.5 382 12 394 C10.5 380 7.5 348 9 308 C11.5 252 6.5 198 10.5 144 C13 94 8.5 44 12 6 Z'/%3E%3C/svg%3E");
+}
+.impasto-brush-divider-h, .impasto-brush-divider-h-0 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M3 7 C42 1.4 94 11.4 148 4.2 C188 1.6 218 7.6 237 6.8 C212 11.6 178 10.6 140 11.2 C90 12.6 42 5.2 3 7 Z'/%3E%3Cpath fill='%23000' d='M8 7 C46 3.2 94 9.2 148 5.6 C186 3.6 214 7.2 232 6.8 C208 9.6 178 8.8 140 9.2 C90 10.2 46 6.2 8 7 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M3 7 C42 1.4 94 11.4 148 4.2 C188 1.6 218 7.6 237 6.8 C212 11.6 178 10.6 140 11.2 C90 12.6 42 5.2 3 7 Z'/%3E%3Cpath fill='%23000' d='M8 7 C46 3.2 94 9.2 148 5.6 C186 3.6 214 7.2 232 6.8 C208 9.6 178 8.8 140 9.2 C90 10.2 46 6.2 8 7 Z'/%3E%3C/svg%3E");
+}
+.impasto-brush-divider-h-1 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M4 8.4 C52 11.8 102 2.2 156 7.8 C194 11.2 220 4.2 236 6.4 C214 2.4 182 4.6 144 3.4 C96 1.8 48 9.4 4 8.4 Z'/%3E%3Cpath fill='%23000' d='M10 7.8 C54 10 104 3.8 156 7.2 C192 9.4 216 5.2 230 6.4 C210 4.2 180 5.8 144 4.8 C98 3.6 50 8.2 10 7.8 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M4 8.4 C52 11.8 102 2.2 156 7.8 C194 11.2 220 4.2 236 6.4 C214 2.4 182 4.6 144 3.4 C96 1.8 48 9.4 4 8.4 Z'/%3E%3Cpath fill='%23000' d='M10 7.8 C54 10 104 3.8 156 7.2 C192 9.4 216 5.2 230 6.4 C210 4.2 180 5.8 144 4.8 C98 3.6 50 8.2 10 7.8 Z'/%3E%3C/svg%3E");
+}
+.impasto-brush-divider-h-2 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.46' d='M2 6.2 C38 2.8 84 6.6 132 3.2 C176 1.2 212 9.6 238 6.8 C216 11.8 174 8.2 128 10.6 C82 12 36 8.8 2 6.2 Z'/%3E%3Cpath fill='%23000' d='M9 6.4 C40 4.4 86 7.2 132 4.8 C174 3.2 208 8.4 231 6.8 C210 9.6 172 7.4 128 8.8 C84 9.8 40 7.6 9 6.4 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.46' d='M2 6.2 C38 2.8 84 6.6 132 3.2 C176 1.2 212 9.6 238 6.8 C216 11.8 174 8.2 128 10.6 C82 12 36 8.8 2 6.2 Z'/%3E%3Cpath fill='%23000' d='M9 6.4 C40 4.4 86 7.2 132 4.8 C174 3.2 208 8.4 231 6.8 C210 9.6 172 7.4 128 8.8 C84 9.8 40 7.6 9 6.4 Z'/%3E%3C/svg%3E");
+}
+.impasto-brush-tab-stroke {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 72' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.50' d='M7 1 C12 16 13 36 10 54 C9 64 7.5 70 6 71 C2 62 1 44 2 26 C3 14 4.5 5 7 1 Z'/%3E%3Cpath fill='%23000' d='M7 4 C10.5 17 11.5 36 8.8 53 C7.8 61.5 7 67 6.2 68.5 C3.8 61 2.8 44 3.6 26 C4.4 15 5.3 7.5 7 4 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 72' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.50' d='M7 1 C12 16 13 36 10 54 C9 64 7.5 70 6 71 C2 62 1 44 2 26 C3 14 4.5 5 7 1 Z'/%3E%3Cpath fill='%23000' d='M7 4 C10.5 17 11.5 36 8.8 53 C7.8 61.5 7 67 6.2 68.5 C3.8 61 2.8 44 3.6 26 C4.4 15 5.3 7.5 7 4 Z'/%3E%3C/svg%3E");
+}
+.impasto-tab-bg-mask-0 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.42' d='M6 12 C28 3 82 5 142 3 C182 2 208 6 217 15 C219 26 215 39 209 47 C184 54 128 51 64 53 C28 54 9 50 4 42 C1 31 2 18 6 12 Z'/%3E%3Cpath fill='%23000' d='M10 15 C34 7 84 9 140 7 C178 6 202 10 212 18 C214 28 210 38 203 44 C178 49 126 47 64 49 C32 50 14 46 8 39 C6 30 6 21 10 15 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.42' d='M6 12 C28 3 82 5 142 3 C182 2 208 6 217 15 C219 26 215 39 209 47 C184 54 128 51 64 53 C28 54 9 50 4 42 C1 31 2 18 6 12 Z'/%3E%3Cpath fill='%23000' d='M10 15 C34 7 84 9 140 7 C178 6 202 10 212 18 C214 28 210 38 203 44 C178 49 126 47 64 49 C32 50 14 46 8 39 C6 30 6 21 10 15 Z'/%3E%3C/svg%3E");
+}
+.impasto-tab-bg-mask-1 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.42' d='M4 16 C32 6 98 2 162 5 C194 7 214 12 218 22 C219 34 212 46 198 51 C160 55 96 50 38 53 C14 54 4 46 2 35 C1 26 2 20 4 16 Z'/%3E%3Cpath fill='%23000' d='M9 19 C36 10 98 7 158 9 C188 10 208 15 213 24 C213 34 206 43 193 47 C158 50 96 46 40 49 C19 50 9 43 7 34 C6 27 7 22 9 19 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.42' d='M4 16 C32 6 98 2 162 5 C194 7 214 12 218 22 C219 34 212 46 198 51 C160 55 96 50 38 53 C14 54 4 46 2 35 C1 26 2 20 4 16 Z'/%3E%3Cpath fill='%23000' d='M9 19 C36 10 98 7 158 9 C188 10 208 15 213 24 C213 34 206 43 193 47 C158 50 96 46 40 49 C19 50 9 43 7 34 C6 27 7 22 9 19 Z'/%3E%3C/svg%3E");
+}
+.impasto-tab-bg-mask-2 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M8 9 C48 2 114 6 174 3 C202 2 216 9 218 20 C219 32 214 44 204 50 C172 55 112 52 52 54 C20 54 6 48 3 38 C1 26 3 15 8 9 Z'/%3E%3Cpath fill='%23000' d='M12 13 C50 6 114 10 172 7 C196 6 210 12 213 22 C214 32 209 41 199 46 C168 50 112 48 54 50 C25 50 11 45 8 36 C6 26 8 18 12 13 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M8 9 C48 2 114 6 174 3 C202 2 216 9 218 20 C219 32 214 44 204 50 C172 55 112 52 52 54 C20 54 6 48 3 38 C1 26 3 15 8 9 Z'/%3E%3Cpath fill='%23000' d='M12 13 C50 6 114 10 172 7 C196 6 210 12 213 22 C214 32 209 41 199 46 C168 50 112 48 54 50 C25 50 11 45 8 36 C6 26 8 18 12 13 Z'/%3E%3C/svg%3E");
+}
+.impasto-tab-bg-mask-3 {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M5 14 C36 4 86 3 148 6 C188 8 212 4 218 16 C220 28 216 42 206 49 C176 54 118 54 58 51 C24 49 6 52 3 40 C1 30 2 20 5 14 Z'/%3E%3Cpath fill='%23000' d='M9 17 C38 8 88 7 148 10 C184 12 206 9 213 19 C215 29 210 39 201 45 C174 49 118 50 60 47 C29 45 12 47 8 37 C6 29 7 22 9 17 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 56' preserveAspectRatio='none'%3E%3Cpath fill='%23000' fill-opacity='0.44' d='M5 14 C36 4 86 3 148 6 C188 8 212 4 218 16 C220 28 216 42 206 49 C176 54 118 54 58 51 C24 49 6 52 3 40 C1 30 2 20 5 14 Z'/%3E%3Cpath fill='%23000' d='M9 17 C38 8 88 7 148 10 C184 12 206 9 213 19 C215 29 210 39 201 45 C174 49 118 50 60 47 C29 45 12 47 8 37 C6 29 7 22 9 17 Z'/%3E%3C/svg%3E");
+}
+.impasto-status-ring-rim-mask {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12.4' fill='none' stroke='%23000' stroke-width='4.2' stroke-dasharray='26 2.5 22 2 18 1.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='12.4' fill='none' stroke='%23000' stroke-opacity='0.58' stroke-width='5.2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12.4' fill='none' stroke='%23000' stroke-width='4.2' stroke-dasharray='26 2.5 22 2 18 1.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='12.4' fill='none' stroke='%23000' stroke-opacity='0.58' stroke-width='5.2'/%3E%3C/svg%3E");
+}
+
+/* Emboss & Dock Textures */
+.impasto-tab-emboss-idle { box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 1px 0 0 rgba(255,255,255,.06), inset 0 -1.5px 2px rgba(0,0,0,.45), 0 3px 8px -4px rgba(0,0,0,.52); }
+.impasto-tab-emboss-idle:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 1px 0 0 rgba(255,255,255,.10), inset 0 -2px 3px rgba(0,0,0,.56), 0 8px 18px -10px rgba(0,0,0,.72), 0 1px 3px rgba(0,0,0,.40); }
+.impasto-tab-emboss-active { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.24), inset 1.5px 0 0 rgba(255,255,255,.14), inset 0 -2px 4px rgba(0,0,0,.62), inset -1px 0 2px rgba(0,0,0,.35), 0 12px 24px -12px rgba(0,0,0,.80), 0 2px 6px -1px rgba(0,0,0,.48); }
+.impasto-tab-ridge-highlight { background: linear-gradient(145deg, rgba(255,242,216,.14) 0%, rgba(223,181,110,.04) 36%, rgba(16,12,8,.06) 68%, rgba(10,7,5,.28) 100%); }
+
+.impasto-css-canvas-grain {
+  background-image:
+    repeating-linear-gradient(128deg, rgba(242,232,213,.036) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(38deg, rgba(223,181,110,.028) 0 1px, transparent 1px 7px),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='impastoGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.76' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.40'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23impastoGrain)' opacity='0.15'/%3E%3C/svg%3E");
+}
+.impasto-css-brush-glaze {
+  background-image:
+    radial-gradient(64% 130% at 14% 12%, rgba(217,138,70,.32) 0%, rgba(223,181,110,.14) 42%, transparent 74%),
+    radial-gradient(58% 125% at 88% 86%, rgba(115,184,126,.26) 0%, rgba(92,155,121,.14) 44%, transparent 76%),
+    radial-gradient(48% 110% at 52% 0%, rgba(245,241,232,.11) 0%, transparent 68%),
+    repeating-linear-gradient(112deg, rgba(255,240,214,.055) 0 2px, rgba(16,11,7,.07) 2px 5px, transparent 5px 11px);
+}
+.impasto-css-frame-pigment {
+  background-image:
+    conic-gradient(from 215deg at 50% 50%, rgba(217,138,70,.90) 0deg, rgba(223,181,110,.78) 54deg, rgba(143,169,119,.62) 118deg, rgba(115,184,126,.82) 178deg, rgba(166,124,82,.68) 238deg, rgba(201,116,80,.74) 298deg, rgba(217,138,70,.90) 360deg),
+    repeating-linear-gradient(135deg, rgba(255,243,220,.24) 0 2px, rgba(18,13,9,.30) 2px 4px);
+  background-blend-mode: overlay;
+}
+.impasto-css-emboss-dock {
+  box-shadow: 0 24px 54px -14px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,242,218,.16), inset 1px 0 0 rgba(217,138,70,.16), inset -1px 0 0 rgba(115,184,126,.14), inset 0 -1.5px 3px rgba(0,0,0,.70);
+}
+
+/* Hover Bloom & Side Panel Transitions */
+.impasto-tab-item { position: relative; overflow: hidden; }
+.impasto-tab-item .impasto-tab-paint-layer { opacity: .22; filter: saturate(.10) brightness(.84) contrast(1.06); transition: opacity 120ms cubic-bezier(.18,.9,.24,1), filter 140ms cubic-bezier(.18,.9,.24,1); }
+.impasto-tab-item .impasto-tab-paint-img { transition: transform 180ms cubic-bezier(.18,.9,.24,1); }
+.impasto-tab-item .impasto-tab-pigment-wash { opacity: 0; transition: opacity 120ms cubic-bezier(.18,.9,.24,1); }
+.impasto-tab-item[data-active="true"] .impasto-tab-paint-layer { opacity: .30; filter: saturate(.14) brightness(.90) contrast(1.10); }
+.impasto-tab-item:hover, .impasto-tab-item:focus-visible { text-shadow: 0 1px 3px rgba(9,11,14,.85); }
+.impasto-tab-item:hover .impasto-tab-paint-layer, .impasto-tab-item:focus-visible .impasto-tab-paint-layer { opacity: .98; filter: saturate(1.68) brightness(1.22) contrast(1.26); }
+.impasto-tab-item:hover .impasto-tab-paint-img, .impasto-tab-item:focus-visible .impasto-tab-paint-img { transform: scale(1.07); }
+.impasto-tab-item:hover .impasto-tab-pigment-wash, .impasto-tab-item:focus-visible .impasto-tab-pigment-wash { opacity: 1; }
+.impasto-tab-item .impasto-tab-chroma { filter: saturate(.16); transition: filter 110ms cubic-bezier(.18,.9,.24,1), opacity 110ms ease; }
+.impasto-tab-item:hover .impasto-tab-chroma, .impasto-tab-item:focus-visible .impasto-tab-chroma { filter: saturate(1.38); }
+
+.impasto-vtab-ring-btn:hover, .impasto-vtab-ring-btn:focus-visible { transform: scale(1.08); }
+.impasto-vtab-ring-btn:active { transform: scale(0.94); }
+
+.impasto-card-item .impasto-card-art { filter: saturate(.24) brightness(.76) contrast(1.04); transition: transform 220ms cubic-bezier(.18,.9,.24,1), filter 150ms cubic-bezier(.18,.9,.24,1); }
+.impasto-card-item:hover .impasto-card-art, .impasto-card-item:focus-visible .impasto-card-art { filter: saturate(1.26) brightness(.98) contrast(1.08); transform: scale(1.03); }
+
+.impasto-side-panel .impasto-panel-effect { transition: filter 240ms cubic-bezier(.16,1,.3,1), opacity 240ms cubic-bezier(.16,1,.3,1); }
+.impasto-side-panel:not(:hover):not(:has(:focus-visible)) .impasto-panel-effect { filter: opacity(.28) saturate(.08) brightness(.74) contrast(.94); }
+.impasto-side-panel:hover .impasto-panel-effect, .impasto-side-panel:has(:focus-visible) .impasto-panel-effect { filter: opacity(1) saturate(1.18) brightness(1.06) contrast(1.04); }
+
+.impasto-competency-card .impasto-competency-paint-layer { opacity: .34; filter: saturate(.22) brightness(.92) contrast(1.12); transition: opacity 220ms cubic-bezier(.16,1,.3,1), filter 240ms cubic-bezier(.16,1,.3,1); }
+.impasto-competency-card .impasto-competency-pigment-wash { opacity: .45; transition: opacity 220ms cubic-bezier(.16,1,.3,1); }
+.impasto-competency-card:hover .impasto-competency-paint-layer { opacity: .86; filter: saturate(1.42) brightness(1.14) contrast(1.22); }
+.impasto-competency-card:hover .impasto-competency-pigment-wash { opacity: 1; }
+
+/* Keyframes & Compositor Animations */
+@keyframes impastoRingOrbit { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@keyframes impastoRingChromaShift { 0%, 100% { filter: hue-rotate(-8deg) saturate(1.18) brightness(1.02); } 50% { filter: hue-rotate(14deg) saturate(1.38) brightness(1.12); } }
+@keyframes impastoRingErrorBreathe { 0%, 100% { opacity: .78; transform: scale(.98); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes studioPulseRing { 0% { box-shadow: 0 0 0 0 rgba(217,138,70,.48); border-color: #D98A46; } 70% { box-shadow: 0 0 0 6px rgba(217,138,70,0); border-color: #D98A46; } 100% { box-shadow: 0 0 0 0 rgba(217,138,70,0); } }
+@keyframes impastoDockEnter { 0% { opacity: 0; transform: translate3d(0,14px,0) scale(.985); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes impastoSlideInRight { 0% { opacity: .14; transform: translate3d(26px,4px,0) scale(.992); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes impastoSlideInLeft { 0% { opacity: .14; transform: translate3d(-26px,4px,0) scale(.992); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes impastoSlideInUp { 0% { opacity: .18; transform: translate3d(0,12px,0) scale(.995); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes impastoDockSweepForward { 0% { opacity: 0; transform: translate3d(-28%,0,0) scaleX(.92); } 35% { opacity: .54; } 100% { opacity: 0; transform: translate3d(28%,0,0) scaleX(1.04); } }
+@keyframes impastoDockSweepBackward { 0% { opacity: 0; transform: translate3d(28%,0,0) scaleX(.92); } 35% { opacity: .54; } 100% { opacity: 0; transform: translate3d(-28%,0,0) scaleX(1.04); } }
+@keyframes impastoTabSlideForward { 0% { opacity: 0; transform: translate3d(-10px,0,0) scaleX(.86); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes impastoTabSlideBackward { 0% { opacity: 0; transform: translate3d(10px,0,0) scaleX(.86); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes impastoRevealFadeIn { 0% { opacity: 0; transform: translate3d(0,12px,0) scale(.992); } 100% { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes impastoLabelFade { 0% { opacity: 0; transform: translate3d(-50%,4px,0); } 100% { opacity: 1; transform: translate3d(-50%,0,0); } }
+
+.animate-impasto-ring-orbit { animation: impastoRingOrbit 1.3s linear infinite; }
+.animate-impasto-ring-chroma { animation: impastoRingChromaShift 2.6s ease-in-out infinite; }
+.animate-impasto-ring-error { animation: impastoRingErrorBreathe 1.75s ease-in-out infinite; }
+.animate-studio-flash { animation: studioPulseRing 1.3s cubic-bezier(.16,1,.3,1) 1; }
+.animate-impasto-dock-enter { animation: impastoDockEnter 360ms cubic-bezier(.16,1,.3,1) backwards; }
+.animate-impasto-slide-in-right { animation: impastoSlideInRight 320ms cubic-bezier(.16,1,.3,1) backwards; }
+.animate-impasto-slide-in-left { animation: impastoSlideInLeft 320ms cubic-bezier(.16,1,.3,1) backwards; }
+.animate-impasto-slide-in-up { animation: impastoSlideInUp 260ms cubic-bezier(.16,1,.3,1) backwards; }
+.animate-impasto-dock-sweep-forward { animation: impastoDockSweepForward 440ms cubic-bezier(.16,1,.3,1) both; }
+.animate-impasto-dock-sweep-backward { animation: impastoDockSweepBackward 440ms cubic-bezier(.16,1,.3,1) both; }
+.animate-impasto-tab-slide-forward { animation: impastoTabSlideForward 280ms cubic-bezier(.16,1,.3,1) backwards; }
+.animate-impasto-tab-slide-backward { animation: impastoTabSlideBackward 280ms cubic-bezier(.16,1,.3,1) backwards; }
+.animate-impasto-reveal-fade-in { animation: impastoRevealFadeIn 420ms cubic-bezier(.22,1,.36,1) both; }
+.animate-impasto-label-fade { animation: impastoLabelFade 180ms cubic-bezier(.16,1,.3,1) both; }
+
+/* Smooth Directional Stage & Sub-App Switching Transitions (Compositor-Only) */
+@keyframes stageSlideInForward {
+  0% { opacity: 0; transform: translate3d(26px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes stageSlideInBackward {
+  0% { opacity: 0; transform: translate3d(-26px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes subAppSlideInForward {
+  0% { opacity: 0; transform: translate3d(16px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes subAppSlideInBackward {
+  0% { opacity: 0; transform: translate3d(-16px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes continuityRibbonFadeIn {
+  0% { opacity: 0; transform: translate3d(0, 5px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.animate-stage-forward { animation: stageSlideInForward 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-stage-backward { animation: stageSlideInBackward 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-subapp-forward { animation: subAppSlideInForward 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-subapp-backward { animation: subAppSlideInBackward 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-continuity-ribbon { animation: continuityRibbonFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
